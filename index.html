@@ -1,0 +1,2786 @@
+<!DOCTYPE html>
+<html lang="my" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>အဖွဲ့လိုက် စုကြေး & ချေးငွေ စာရင်း</title>
+
+  <!-- Dynamic Home Screen PNG Icon Generator for iOS / Android -->
+  <link id="dynamicAppleIcon" rel="apple-touch-icon" sizes="180x180" href="">
+  <link id="dynamicFavicon" rel="icon" type="image/png" href="">
+
+  <!-- PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-title" content="စုကြေး&ချေးငွေ">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- html2canvas and jsPDF Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            darkBg: '#0b0f19',
+            cardBg: '#131b2e'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pyidaungsu:wght@400;700&display=swap');
+    html, body {
+      font-family: 'Pyidaungsu', sans-serif;
+      box-sizing: border-box;
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    .bg-darkBg { background-color: #0b0f19; }
+    .bg-cardBg { background-color: #131b2e; }
+    .border-slate { border-color: #1e293b; }
+    input, select, textarea {
+      background-color: #0b0f19;
+      color: #ffffff;
+      border: 1px solid #1e293b;
+      border-radius: 0.75rem;
+      min-width: 0;
+      max-width: 100%;
+    }
+    input:focus {
+      outline: none;
+      border-color: #f59e0b;
+    }
+    input[readonly] {
+      background-color: #0f172a;
+      border-color: rgba(244, 63, 94, 0.35);
+      cursor: not-allowed;
+    }
+    .pdf-bold-frame {
+      border: 3.5px solid #1e293b;
+      border-radius: 1.25rem;
+    }
+  </style>
+</head>
+<body class="bg-darkBg text-slate-100 min-h-screen pb-12">
+
+  <!-- Toast Notification -->
+  <div id="toast" style="display:none;" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 bg-emerald-950 border border-emerald-500/50 text-emerald-300 px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold transition-all">
+    <span id="toastMsg">အောင်မြင်ပါသည်</span>
+  </div>
+
+  <!-- LOGIN VIEW (Upgraded Modern Premium Design) -->
+  <div id="loginView" class="fixed inset-0 z-50 bg-[#070b14] flex items-start sm:items-center justify-center p-4 overflow-y-auto overflow-x-hidden">
+    <!-- Decorative Ambient Background Glows -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 bg-amber-500/15 rounded-full blur-3xl"></div>
+      <div class="absolute -bottom-24 right-1/4 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <div class="relative bg-gradient-to-b from-[#162036]/95 to-[#0f1626]/95 backdrop-blur-xl border border-slate-700/70 w-full max-w-sm rounded-[2rem] p-6 sm:p-7 space-y-6 shadow-[0_24px_60px_rgba(0,0,0,0.75)] my-auto">
+      <!-- Top Accent Highlight Line -->
+      <div class="absolute inset-x-10 top-0 h-[2px] bg-gradient-to-r from-transparent via-amber-400/80 to-transparent rounded-full"></div>
+
+      <!-- Brand & Security Emblem -->
+      <div class="text-center space-y-2.5 pt-1">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[10px] font-bold tracking-wide">
+          <span>📊</span>
+          <span id="loginTeamBadge">မိသားစု စီးပွားရေး စာရင်း</span>
+        </div>
+
+        <div class="relative w-16 h-16 mx-auto">
+          <div class="absolute inset-0 bg-amber-500/25 rounded-2xl blur-md"></div>
+          <div class="relative w-16 h-16 bg-gradient-to-br from-amber-400/20 to-amber-600/10 border border-amber-400/40 rounded-2xl flex items-center justify-center text-amber-400 text-2xl shadow-inner">
+            🔐
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <h2 id="t_loginTitle" class="text-lg font-bold text-white tracking-tight">စနစ်သို့ ဝင်ရောက်ရန်</h2>
+          <p id="t_loginSubtitle" class="text-[11px] text-slate-400">Username နှင့် Password ဖြင့် ဝင်ရောက်ပါ</p>
+        </div>
+      </div>
+
+      <!-- Login Error Alert Banner -->
+      <div id="loginErrorAlert" style="display:none;" class="bg-rose-950/80 border border-rose-500/60 text-rose-200 rounded-2xl px-3.5 py-2.5 flex items-start gap-2.5 text-xs shadow-lg">
+        <span class="text-rose-400 text-sm shrink-0 leading-none pt-0.5">⚠️</span>
+        <span id="loginErrorText" class="font-bold leading-relaxed break-words">Username သို့မဟုတ် Password မှားယွင်းနေပါသည်။</span>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div class="space-y-1.5">
+          <label id="t_userLabel" class="block text-xs font-bold text-slate-300 pl-1">Username</label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-slate-400 text-sm pointer-events-none">👤</span>
+            <input type="text" id="loginUser" required autocomplete="off" oninput="clearLoginError()" class="w-full pl-10 pr-3.5 py-3 text-xs font-bold bg-[#090d16]/90 border border-slate-700/80 focus:border-amber-400 rounded-2xl transition-colors" placeholder="">
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label id="t_passLabel" class="block text-xs font-bold text-slate-300 pl-1">Password</label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-slate-400 text-sm pointer-events-none">🔑</span>
+            <input type="password" id="loginPass" required autocomplete="off" oninput="clearLoginError()" class="w-full pl-10 pr-10 py-3 text-xs font-bold bg-[#090d16]/90 border border-slate-700/80 focus:border-amber-400 rounded-2xl transition-colors" placeholder="">
+            <button type="button" onclick="toggleLoginPasswordVisibility()" class="absolute right-3 text-slate-400 hover:text-amber-400 text-xs px-1 py-1 cursor-pointer" title="Show/Hide Password">
+              <span id="loginEyeIcon">👁️</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <button type="submit" id="t_loginBtn" onclick="handleLogin(event)" class="w-full py-3.5 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 active:scale-[0.99] text-slate-950 font-black rounded-2xl text-xs shadow-[0_10px_25px_rgba(245,158,11,0.3)] flex items-center justify-center gap-2 transition-all cursor-pointer">
+            <span>ဝင်ရောက်မည် (Login)</span>
+            <span class="text-sm">➔</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="text-center pt-1 border-t border-slate-800/80">
+        <p class="text-[10px] text-slate-500">🔒 Secure Ledger & Savings Management</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header id="mainHeader" style="display:none;" class="bg-cardBg border-b border-slate-800 sticky top-0 z-30 px-3 py-3 flex items-center justify-between gap-2 shadow-md w-full max-w-full overflow-x-hidden">
+    <div class="flex items-center space-x-2 min-w-0 flex-1">
+      <div class="w-9 h-9 shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold text-base">📊</div>
+      <div class="min-w-0 flex-1">
+        <h1 id="appHeaderTitle" class="text-sm font-bold text-slate-100 truncate">မိသားစု စီးပွားရေး စာရင်း</h1>
+        <p id="t_headerSubtitle" class="text-[10px] text-slate-400 truncate">အဖွဲ့လိုက် စုကြေး & ချေးငွေ စနစ်</p>
+      </div>
+    </div>
+    <div class="flex items-center space-x-1.5 shrink-0">
+      <!-- Language Selector Dropdown -->
+      <select id="langSelector" onchange="changeLanguage(this.value)" class="px-2 py-1.5 text-xs font-bold bg-darkBg border border-slate-700 text-amber-400 rounded-xl cursor-pointer shrink-0">
+        <option value="my">🇲🇲 မြန်မာ</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="ms">🇲🇾 Malaysia</option>
+        <option value="ne">🇳🇵 Nepal</option>
+        <option value="bn">🇧🇩 Bangladesh</option>
+        <option value="th">🇹🇭 Thailand</option>
+      </select>
+
+      <button onclick="openChangePasswordModal()" class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 text-sm shadow-sm cursor-pointer" title="Settings">
+        ⚙️
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN MENU VIEW -->
+  <main id="menuView" style="display:none;" class="p-4 space-y-4 w-full max-w-md mx-auto overflow-x-hidden">
+    <!-- Hero Banner Card -->
+    <div class="bg-gradient-to-br from-cardBg to-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg relative overflow-hidden w-full">
+      <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-amber-500/10 rounded-full blur-xl pointer-events-none"></div>
+      <h2 id="t_bannerTitle" class="text-base font-bold text-slate-100 mb-1 break-words">အဖွဲ့လိုက် စုကြေး & ချေးငွေ အသင်း</h2>
+      <p id="t_bannerDesc" class="text-xs text-slate-400 mb-4 break-words">လစဉ် စုငွေစာရင်းများနှင့် ချေးငွေအတိုးများကို လွယ်ကူစွာ စီမံခန့်ခွဲပါ။</p>
+      <button onclick="switchView('members')" class="w-full py-3 px-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs flex items-center justify-center space-x-2 shadow-lg transition-all cursor-pointer">
+        <span id="t_viewMembersBtn" class="truncate">👥 အဖွဲ့ဝင် စာရင်းများ ကြည့်ရန်</span>
+      </button>
+    </div>
+
+    <!-- Quick Options Grid -->
+    <div class="grid grid-cols-2 gap-3 w-full">
+      <div onclick="openMemberModal('add')" class="bg-cardBg border border-slate-800 hover:border-slate-700 p-3.5 sm:p-4 rounded-2xl flex flex-col items-center justify-center text-center space-y-2 cursor-pointer shadow-sm transition-all min-w-0">
+        <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-lg">➕</div>
+        <span id="t_addMemberQuick" class="text-xs font-bold text-slate-200 break-words leading-snug">အဖွဲ့ဝင် အသစ်ထည့်ရန်</span>
+      </div>
+      <div onclick="openDashboardModal()" class="bg-cardBg border border-slate-800 hover:border-slate-700 p-3.5 sm:p-4 rounded-2xl flex flex-col items-center justify-center text-center space-y-2 cursor-pointer shadow-sm transition-all min-w-0">
+        <div class="w-10 h-10 shrink-0 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-lg">📋</div>
+        <span id="t_dashboardQuick" class="text-xs font-bold text-slate-200 break-words leading-snug">လက်ကျန်ငွေ စာရင်းချုပ်</span>
+      </div>
+    </div>
+
+    <!-- Active Borrowers Summary Card -->
+    <div onclick="openBorrowersListModal()" class="bg-cardBg border border-rose-900/50 hover:border-rose-500/50 p-4 rounded-2xl flex items-center justify-between gap-2.5 cursor-pointer shadow-sm transition-all w-full min-w-0">
+      <div class="flex items-center space-x-3 min-w-0 flex-1">
+        <div class="w-10 h-10 shrink-0 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 text-xl">💳</div>
+        <div class="min-w-0 flex-1">
+          <h3 id="t_borrowersTitle" class="text-xs font-bold text-rose-400 break-words leading-snug">ချေးငွေရယူထားသူများ စာရင်း</h3>
+          <p id="t_borrowersSub" class="text-[10px] text-slate-400 break-words leading-snug mt-0.5">ချေးငွေအရင်း၊ ပေးရန်အတိုး နှင့် စုစုပေါင်း ကြည့်ရှုရန်</p>
+        </div>
+      </div>
+      <span class="text-rose-400 font-bold text-sm shrink-0">➔</span>
+    </div>
+
+    <!-- Receivable Interest Summary Card -->
+    <div onclick="openReceivableInterestModal()" class="bg-cardBg border border-amber-900/50 hover:border-amber-500/50 p-4 rounded-2xl flex items-center justify-between gap-2.5 cursor-pointer shadow-sm transition-all w-full min-w-0">
+      <div class="flex items-center space-x-3 min-w-0 flex-1">
+        <div class="w-10 h-10 shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl">📊</div>
+        <div class="min-w-0 flex-1">
+          <h3 id="t_recInterestTitle" class="text-xs font-bold text-amber-400 break-words leading-snug">ဒီလ ရမည့် အတိုးစာရင်း</h3>
+          <p id="t_recInterestSub" class="text-[10px] text-slate-400 break-words leading-snug mt-0.5">၂% နှင့် ၅% အတိုးနှုန်း ခွဲခြမ်းစိတ်ဖြာ ကြည့်ရှုရန်</p>
+        </div>
+      </div>
+      <span class="text-amber-400 font-bold text-sm shrink-0">➔</span>
+    </div>
+
+    <!-- Monthly Entry Button Card -->
+    <div onclick="openMonthlyModal()" class="bg-cardBg border border-emerald-900/50 hover:border-emerald-500/50 p-4 rounded-2xl flex items-center justify-between gap-2.5 cursor-pointer shadow-sm transition-all w-full min-w-0">
+      <div class="flex items-center space-x-3 min-w-0 flex-1">
+        <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl">💰</div>
+        <div class="min-w-0 flex-1">
+          <h3 id="t_monthlyEntryTitle" class="text-xs font-bold text-emerald-400 break-words leading-snug">လစဉ် စုငွေ & အတိုးရရှိမှု ထည့်သွင်းရန်</h3>
+          <p id="t_monthlyEntrySub" class="text-[10px] text-slate-400 break-words leading-snug mt-0.5">အဖွဲ့ဝင်များသို့ အလိုအလျောက် ညီတူညီမျှ ခွဲဝေပေးမည်</p>
+        </div>
+      </div>
+      <span class="text-emerald-400 font-bold text-sm shrink-0">➔</span>
+    </div>
+  </main>
+
+  <!-- MEMBERS LIST VIEW -->
+  <section id="membersView" style="display:none;" class="p-4 space-y-4 w-full max-w-md mx-auto overflow-x-hidden">
+    <div class="flex items-center justify-between">
+      <button onclick="switchView('menu')" class="bg-slate-800 border border-slate-700 text-slate-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1 cursor-pointer">
+        <span id="t_backMenu">⬅️ ပင်မစာမျက်နှာသို့</span>
+      </button>
+      <button onclick="openMemberModal('add')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1 shadow-md cursor-pointer">
+        <span id="t_addNewBtn">➕ အသစ်ထည့်ရန်</span>
+      </button>
+    </div>
+
+    <!-- Search & Counter -->
+    <div class="bg-cardBg border border-slate-800 rounded-2xl p-3.5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 id="memberCountTitle" class="text-xs font-bold text-slate-300">အဖွဲ့ဝင် (0) ဦး စာရင်း</h2>
+      </div>
+      <div>
+        <input type="text" id="searchInput" oninput="filterMembers()" placeholder="အဖွဲ့ဝင် အမည်ဖြင့် ရှာရန်..." class="w-full px-3.5 py-2.5 text-xs">
+      </div>
+    </div>
+
+    <!-- Members Container -->
+    <div id="membersContainer" class="space-y-3">
+      <!-- Dynamic list rendered here -->
+    </div>
+  </section>
+
+  <!-- RECEIVABLE INTEREST SUMMARY MODAL -->
+  <div id="receivableInterestModal" style="display:none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-cardBg border border-slate-800 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="t_riModalTitle" class="text-sm font-bold text-amber-400">📊 ဒီလ ရမည့် အတိုးစာရင်း</h3>
+        <button onclick="closeReceivableInterestModal()" class="text-slate-400 hover:text-white text-base font-bold px-2 py-1 cursor-pointer">✕</button>
+      </div>
+
+      <div class="bg-gradient-to-br from-amber-950/40 to-slate-900 border border-amber-500/30 rounded-2xl p-4 text-center space-y-1">
+        <span id="t_riTotalLabel" class="block text-[11px] font-bold text-slate-300">ဒီလ ရရှိမည့် စုစုပေါင်း အတိုးငွေ</span>
+        <div id="riGrandTotalDisplay" class="text-xl font-black text-amber-400">0 ကျပ်</div>
+        <p id="t_riRuleNote" class="text-[10px] text-slate-400 pt-1">(စုကြေးအရင်း + ရရှိအတိုး) ပမာဏအထိ ၂% ၊ ကျော်လွန်ချေးငွေအတွက် ၅%</p>
+      </div>
+
+      <div class="space-y-2">
+        <h4 id="t_riListTitle" class="text-xs font-bold text-slate-300">👥 အဖွဲ့ဝင် တစ်ဦးချင်း ပေးရန် အတိုးစာရင်း</h4>
+        <div id="riBreakdownContainer" class="max-h-64 overflow-y-auto space-y-2.5 pr-1"></div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-800">
+        <button type="button" id="t_riCloseBtn" onclick="closeReceivableInterestModal()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold rounded-xl cursor-pointer">ပိတ်မည်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVE BORROWERS SUMMARY MODAL -->
+  <div id="borrowersListModal" style="display:none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-cardBg border border-slate-800 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="t_blModalTitle" class="text-sm font-bold text-rose-400">💳 ချေးငွေရယူထားသူများ စာရင်း</h3>
+        <button onclick="closeBorrowersListModal()" class="text-slate-400 hover:text-white text-base font-bold px-2 py-1 cursor-pointer">✕</button>
+      </div>
+
+      <div class="bg-gradient-to-br from-rose-950/30 to-slate-900 border border-rose-500/30 rounded-2xl p-3.5 space-y-2 text-xs">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-1.5">
+          <span id="t_blCountLabel" class="text-slate-300 font-bold">ချေးယူထားသူ စုစုပေါင်း</span>
+          <span id="blTotalCount" class="font-bold text-slate-100">0 ဦး</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span id="t_blPrincipalLabel" class="text-slate-300">ချေးငွေအရင်း စုစုပေါင်း</span>
+          <span id="blTotalPrincipal" class="font-bold text-amber-400">0 ကျပ်</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span id="t_blInterestLabel" class="text-slate-300">ပေးရန်အတိုး စုစုပေါင်း</span>
+          <span id="blTotalInterest" class="font-bold text-rose-400">0 ကျပ်</span>
+        </div>
+        <div class="flex justify-between items-center border-t border-slate-800 pt-2">
+          <span id="t_blGrandLabel" class="font-bold text-slate-100">အရင်း + အတိုး စုစုပေါင်း</span>
+          <span id="blGrandTotal" class="font-black text-sm text-emerald-400">0 ကျပ်</span>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <h4 id="t_blListHeader" class="text-xs font-bold text-slate-300">👥 တစ်ဦးချင်း ချေးငွေနှင့် အတိုးစာရင်း</h4>
+        <div id="blContainer" class="max-h-64 overflow-y-auto space-y-2.5 pr-1"></div>
+      </div>
+
+      <div class="flex space-x-2 pt-2 border-t border-slate-800">
+        <button type="button" id="t_blCloseBtn" onclick="closeBorrowersListModal()" class="w-1/2 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold rounded-xl cursor-pointer">ပိတ်မည်</button>
+        <button type="button" onclick="shareBorrowersPDF()" class="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center justify-center space-x-1 shadow-md cursor-pointer">
+          <span id="t_blSharePdfBtn">🚀 PDF ပို့မည်</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONTHLY SAVINGS & INTEREST ENTRY MODAL -->
+  <div id="monthlyModal" style="display:none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-cardBg border border-slate-800 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="t_mModalTitle" class="text-sm font-bold text-emerald-400">💰 လစဉ် စုငွေ & အတိုး ရရှိမှု ထည့်သွင်းရန်</h3>
+        <button onclick="closeMonthlyModal()" class="text-slate-400 hover:text-white text-base font-bold px-2 py-1 cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="saveMonthlyEntry(event)" class="space-y-3.5">
+        <div>
+          <label id="t_mLabelMonth" class="block text-xs font-bold text-slate-300 mb-1.5">လအမည် (ဥပမာ - ၁၀ လပိုင်း)</label>
+          <input type="text" id="mMonthName" required class="w-full px-3 py-2.5 text-xs font-bold" placeholder="ဥပမာ - ၁၀ လပိုင်း (Oct)">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="t_mLabelSavings" class="block text-xs font-bold text-slate-300 mb-1.5">ဒီလ ရရှိသော စုကြေးငွေ</label>
+            <input type="text" id="mAddSavings" inputmode="decimal" value="0" onfocus="clearZeroOnFocus(this)" oninput="handleFormattedInput(this)" onblur="restoreZeroOnBlur(this)" class="w-full px-3 py-2.5 text-xs font-bold text-emerald-400">
+          </div>
+          <div>
+            <label id="t_mLabelInterest" class="block text-xs font-bold text-slate-300 mb-1.5">ဒီလ ရရှိသော အတိုးငွေ</label>
+            <input type="text" id="mAddInterest" inputmode="decimal" value="0" onfocus="clearZeroOnFocus(this)" oninput="handleFormattedInput(this)" onblur="restoreZeroOnBlur(this)" class="w-full px-3 py-2.5 text-xs font-bold text-emerald-400">
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-300 space-y-1">
+          <p id="t_mInfo1" class="text-amber-400 font-bold">💡 အလိုအလျောက် တွက်ချက်ပုံ -</p>
+          <p id="t_mInfo2">• စုကြေး + အတိုး စုစုပေါင်းကို "လက်ကျန်ငွေ စာရင်းချုပ်" တွင် ပေါင်းထည့်ပေးမည်။</p>
+          <p id="t_mInfo3">• ရှိပြီးသား အဖွဲ့ဝင်များထံ စုကြေးအရင်း သီးသန့်၊ အတိုး သီးသန့် ညီတူညီမျှ ခွဲဝေပေးမည်။</p>
+        </div>
+
+        <div class="flex space-x-2 pt-2 border-t border-slate-800">
+          <button type="button" id="t_mCancelBtn" onclick="closeMonthlyModal()" class="w-1/2 py-2.5 bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold rounded-xl cursor-pointer">မလုပ်တော့ပါ</button>
+          <button type="submit" id="t_mSaveBtn" class="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-md cursor-pointer">ထည့်သွင်း ခွဲဝေမည်</button>
+        </div>
+      </form>
+
+      <div class="border-t border-slate-800 pt-3 space-y-2">
+        <h4 id="t_mHistoryTitle" class="text-xs font-bold text-slate-300">📜 ထည့်သွင်းပြီးလများ မှတ်တမ်း</h4>
+        <div id="monthlyHistoryContainer" class="max-h-40 overflow-y-auto space-y-2 pr-1"></div>
+      </div>
+
+      <div class="border-t border-slate-800 pt-3 space-y-2">
+        <button type="button" onclick="toggleActivityLogView()" class="w-full flex items-center justify-between bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 rounded-xl px-3 py-2 text-left cursor-pointer transition-colors">
+          <h4 id="t_activityLogTitle" class="text-xs font-bold text-amber-400">📝 စာရင်းပြောင်းလဲမှု Log မှတ်တမ်း</h4>
+          <span id="activityLogToggleIcon" class="text-[11px] font-bold text-slate-400">▼</span>
+        </button>
+        <div id="activityLogWrapper" style="display:none;" class="pt-1">
+          <div id="activityLogContainer" class="max-h-36 overflow-y-auto space-y-1.5 pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEMBER EDIT/ADD MODAL -->
+  <div id="memberModal" style="display:none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overflow-x-hidden">
+    <div class="bg-cardBg border border-slate-800 w-full max-w-md rounded-3xl p-4 sm:p-5 space-y-4 shadow-2xl my-auto min-w-0 overflow-hidden">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <h3 id="t_modalTitle" class="text-sm font-bold text-amber-400 break-words min-w-0 flex-1">အဖွဲ့ဝင် အချက်အလက် ပြင်ဆင်ရန်</h3>
+        <button onclick="closeMemberModal()" class="text-slate-400 hover:text-white text-base font-bold px-2 py-1 cursor-pointer shrink-0">✕</button>
+      </div>
+
+      <form id="memberForm" onsubmit="saveMember(event)" class="space-y-3.5 min-w-0">
+        <input type="hidden" id="editMemberId">
+
+        <div class="min-w-0">
+          <label id="t_labelName" class="block text-xs font-bold text-slate-300 mb-1.5 break-words">အဖွဲ့ဝင် အမည်</label>
+          <input type="text" id="mName" required class="w-full px-3 py-2.5 text-xs font-bold" placeholder="အမည်ထည့်ရန်">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 min-w-0">
+          <div class="min-w-0">
+            <label id="t_labelSavings" class="block text-[11px] sm:text-xs font-bold text-slate-300 mb-1.5 break-words leading-snug">လစဉ် စုကြေး အရင်း</label>
+            <input type="text" id="mSavings" inputmode="decimal" value="0" onfocus="clearZeroOnFocus(this)" oninput="handleFormattedInput(this)" onblur="restoreZeroOnBlur(this); autoCalculateSplitInterest();" class="w-full px-2.5 sm:px-3 py-2.5 text-xs font-bold text-emerald-400">
+          </div>
+          <div class="min-w-0">
+            <label id="t_labelInterestShare" class="block text-[11px] sm:text-xs font-bold text-slate-300 mb-1.5 break-words leading-snug">ရရှိထားသော အတိုး</label>
+            <input type="text" id="mInterestShare" inputmode="decimal" value="0" onfocus="clearZeroOnFocus(this)" oninput="handleFormattedInput(this)" onblur="restoreZeroOnBlur(this); autoCalculateSplitInterest();" class="w-full px-2.5 sm:px-3 py-2.5 text-xs font-bold text-emerald-400">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 min-w-0">
+          <div class="min-w-0">
+            <label id="t_labelLoan" class="block text-[11px] sm:text-xs font-bold text-slate-300 mb-1.5 break-words leading-snug">ချေးငွေ စုစုပေါင်း (အရင်း)</label>
+            <input type="text" id="mLoan" inputmode="decimal" value="0" onfocus="clearZeroOnFocus(this)" oninput="handleFormattedInput(this); autoCalculateSplitInterest();" onchange="autoCalculateSplitInterest()" onkeyup="autoCalculateSplitInterest()" onblur="restoreZeroOnBlur(this); autoCalculateSplitInterest();" class="w-full px-2.5 sm:px-3 py-2.5 text-xs font-bold text-amber-400">
+          </div>
+          <div class="min-w-0">
+            <label id="t_labelInterest" class="block text-[11px] sm:text-xs font-bold text-rose-500 mb-1.5 break-words leading-snug">ပေးရန် အတိုး (အလိုအလျောက်)</label>
+            <input type="text" id="mInterest" value="0" readonly tabindex="-1" class="w-full px-2.5 sm:px-3 py-2.5 text-xs font-bold text-rose-500 border-rose-500/40 select-none">
+          </div>
+        </div>
+        <p id="t_autoInterestHint" class="text-[10px] text-slate-400 bg-slate-900/80 border border-slate-800 rounded-lg px-2.5 py-1.5 break-words leading-relaxed">
+          💡 (စုကြေးအရင်း + ရရှိအတိုး) အထိ ၂% နှင့် ပိုချေးငွေအပေါ် ၅% ဖြင့် အလိုအလျောက် တွက်ချက်ပေးပါသည်။ ပေးရန် အတိုးကို ကိုယ်တိုင်ပြင်ဆင်မရအောင် ထိန်းချုပ်ထားပါသည်။
+        </p>
+
+        <div class="flex gap-2 pt-2 border-t border-slate-800 w-full min-w-0">
+          <button type="button" id="t_cancelBtn" onclick="closeMemberModal()" class="w-1/2 min-w-0 py-2.5 px-2 bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold rounded-xl cursor-pointer truncate">မလုပ်တော့ပါ</button>
+          <button type="submit" id="t_saveBtn" class="w-1/2 min-w-0 py-2.5 px-2 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold rounded-xl shadow-md cursor-pointer truncate">သိမ်းဆည်းမည်</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD / NET CALCULATION MODAL -->
+  <div id="dashboardModal" style="display:none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-cardBg border border-slate-800 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="t_dashTitle" class="text-sm font-bold text-amber-400">📈 လက်ကျန်ငွေ စာရင်းချုပ်</h3>
+        <button onclick="closeDashboardModal()" class="text-slate-400 hover:text-white text-base font-bold px-2 py-1 cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3.5 text-xs">
+        <div class="bg-emerald-950/20 border border-emerald-900/40 rounded-2xl p-3.5 space-y-1.5">
+          <label id="t_dashSec1" class="block font-bold text-emerald-400">၁။ စုစုပေါင်း ငွေကြေးနှင့် အတိုးရရှိမှု</label>
+          <div class="flex items-center justify-between">
+            <input type="text" id="dashTotalSavingsInput" inputmode="decimal" onfocus="clearZeroOnFocus(this)" oninput="handleFormattedInput(this)" onblur="restoreZeroOnBlur(this); calculateDashboardNet();" class="w-2/3 bg-darkBg border border-emerald-800/60 rounded-xl px-3 py-2 text-xs font-bold text-right text-emerald-400">
+            <span class="font-bold text-emerald-400 currency-label">ကျပ်</span>
+          </div>
+        </div>
+
+        <div class="bg-amber-950/20 border border-amber-900/40 rounded-2xl p-3.5 space-y-1.5">
+          <label id="t_dashSec2" class="block font-bold text-amber-400">၂။ ချေးငွေ စုစုပေါင်း (အရင်း)</label>
+          <div class="flex items-center justify-between">
+            <input type="text" id="dashTotalLoanInput" readonly class="w-2/3 bg-darkBg border border-amber-800/60 rounded-xl px-3 py-2 text-xs font-bold text-right text-amber-400">
+            <span class="font-bold text-amber-400 currency-label">ကျပ်</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+          <span id="t_dashSec3" class="font-bold text-slate-200">လက်ကျန်ငွေ စုစုပေါင်း</span>
+          <span id="dashNetBalanceDisplay" class="font-black text-sm text-indigo-400">0 ကျပ်</span>
+        </div>
+
+        <p id="t_dashFooter" class="text-[10px] text-slate-400 text-center">ဤ စာရင်းဇယားသည် စနစ်မှ စာရင်းများအတိုင်း အလိုအလျောက် ထုတ်ပေးခြင်း ဖြစ်ပါသည်။</p>
+      </div>
+
+      <div class="flex space-x-2 pt-2 border-t border-slate-800">
+        <button type="button" id="t_closeBtn" onclick="closeDashboardModal()" class="w-1/2 py-2.5 bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold rounded-xl shadow-sm cursor-pointer">ပိတ်မည်</button>
+        <button type="button" onclick="shareDashboardPDF()" class="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center justify-center space-x-1 shadow-md cursor-pointer">
+          <span id="t_sharePdfBtn">🚀 PDF ပို့မည်</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATEMENT MODAL -->
+  <div id="statementModal" style="display:none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white text-slate-900 w-full max-w-sm rounded-3xl p-5 space-y-3.5 shadow-2xl my-auto relative">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <div>
+          <h3 id="stmtName" class="text-sm font-bold text-slate-900">အမည်</h3>
+          <p id="t_stmtSubTitle" class="text-[10px] text-slate-500">အဖွဲ့ဝင် လစဉ် ငွေစာရင်း အခိုင်အမာ (Monthly Statement)</p>
+        </div>
+        <button onclick="closeStatementModal()" class="text-slate-400 hover:text-slate-900 text-base font-bold px-2 py-1 cursor-pointer">✕</button>
+      </div>
+
+      <div id="printableSlip" class="bg-white rounded-2xl p-3 space-y-3 border border-slate-200 text-xs">
+        <div class="text-center pb-2 border-b border-dashed border-slate-300">
+          <h4 id="t_slipTeamHeader" class="font-bold text-sm text-indigo-950">အဖွဲ့လိုက် စုကြေး & ချေးငွေ အသင်း</h4>
+          <p class="text-[10px] text-slate-500">Date: <span id="stmtDate">27-10-2026</span></p>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2.5 space-y-1">
+          <div id="t_slipSec1" class="font-bold text-emerald-900 text-[11px] border-b border-emerald-200 pb-1">၁။ စုကြေးငွေနှင့် ရရှိထားသော အတိုးဝေစု</div>
+          <div class="flex justify-between text-slate-700"><span id="t_sSavingsLbl">စုစုပေါင်း စုဆောင်းပြီး အရင်း</span> <span id="stmtSavings" class="font-bold text-emerald-800">0 ကျပ်</span></div>
+          <div class="flex justify-between text-slate-700"><span id="t_sIntShareLbl">စုစုပေါင်း ရရှိထားသော အတိုးဝေစု</span> <span id="stmtInterestShare" class="font-bold text-emerald-800">0 ကျပ်</span></div>
+          <div class="flex justify-between border-t border-emerald-200 pt-1 font-bold text-emerald-950"><span id="t_sTotSavLbl">စုစုပေါင်း ရရန် ငွေစုစုပေါင်း</span> <span id="stmtTotalSavingsVal">0 ကျပ်</span></div>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1">
+          <div id="t_slipSec2" class="font-bold text-amber-900 text-[11px] border-b border-amber-200 pb-1">၂။ ချေးယူထားသော ငွေစာရင်း လက်ကျန်</div>
+          <div class="flex justify-between text-slate-700"><span id="t_sLoanLbl">ချေးယူထားသော အရင်း</span> <span id="stmtLoan" class="font-bold text-amber-800">0 ကျပ်</span></div>
+          <div class="bg-white/90 border border-amber-200 rounded-lg p-2 space-y-1 text-[10px]">
+            <div class="flex justify-between text-slate-700">
+              <span id="stmtTier2Label">• ၂% အတိုး (0 ကျပ်)</span>
+              <span id="stmtTier2Val" class="font-bold text-emerald-700">0 ကျပ်</span>
+            </div>
+            <div class="flex justify-between text-slate-700">
+              <span id="stmtTier5Label">• ၅% အတိုး (0 ကျပ်)</span>
+              <span id="stmtTier5Val" class="font-bold text-rose-700">0 ကျပ်</span>
+            </div>
+          </div>
+          <div class="flex justify-between text-slate-700"><span id="t_sIntLbl">လစဉ် ပေးရန် အတိုး</span> <span id="stmtMonthlyInterest" class="font-bold text-amber-800">0 ကျပ်</span></div>
+          <div class="flex justify-between border-t border-amber-200 pt-1 font-bold text-amber-950"><span id="t_sTotLoanLbl">ချေးငွေ စုစုပေါင်း</span> <span id="stmtTotalPayable">0 ကျပ်</span></div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 space-y-1">
+          <div id="t_slipSec3" class="font-bold text-slate-900 text-[11px] border-b border-slate-200 pb-1">၃။ အပြီးသတ် စာရင်းချုပ် (Net Calculation)</div>
+          <div class="flex justify-between items-center gap-2 text-slate-700"><span id="t_calcPlusLbl">(+) စုစုပေါင်း ငွေစု + အတိုးရရှိမှု</span> <span id="calcPlus" class="font-bold text-emerald-700 whitespace-nowrap">0 ကျပ်</span></div>
+          <div class="flex justify-between items-center gap-2 text-slate-700"><span id="t_calcMinusLbl">(-) နှုတ် - ချေးယူထားသော အရင်း + အတိုး</span> <span id="calcMinus" class="font-bold text-rose-700 whitespace-nowrap">0 ကျပ်</span></div>
+          <div id="calcFinalBox" class="bg-emerald-100 border border-emerald-400 rounded-lg p-2 text-center mt-1">
+            <span id="t_calcFinalLbl" class="block text-[10px] text-emerald-800 font-bold">အပြီးသတ် ရရန် စုစုပေါင်း လက်ကျန်ငွေ</span>
+            <span id="calcNetFinal" class="text-sm font-black text-emerald-950">+0 ကျပ်</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex space-x-2 pt-2">
+        <button type="button" id="t_stmtCloseBtn" onclick="closeStatementModal()" class="w-1/2 py-2.5 bg-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-sm cursor-pointer">ပိတ်မည်</button>
+        <button type="button" onclick="shareMemberPDF()" class="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center justify-center space-x-1 shadow-md cursor-pointer">
+          <span id="t_stmtSharePdfBtn">🚀 PDF ပို့မည်</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASSWORD / TEAM NAME / BACKUP SETTINGS MODAL -->
+  <div id="passwordModal" style="display:none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-cardBg border border-slate-800 w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="t_settingsTitle" class="text-sm font-bold text-slate-100">⚙️ အဖွဲ့ & လော့ဂ်အင် ပြင်ဆင်ရန်</h3>
+        <button onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-white text-base font-bold px-2 py-1 cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label id="t_setTeamName" class="block text-xs font-bold text-slate-300 mb-1.5">အဖွဲ့/အစည်း အမည်</label>
+          <input type="text" id="newTeamName" class="w-full px-3 py-2.5 text-xs font-bold">
+        </div>
+        <div>
+          <label id="t_setUsername" class="block text-xs font-bold text-slate-300 mb-1.5">Username အသစ်</label>
+          <input type="text" id="newUsername" class="w-full px-3 py-2.5 text-xs font-bold" placeholder="Username အသစ်">
+        </div>
+        <div>
+          <label id="t_setPassword" class="block text-xs font-bold text-slate-300 mb-1.5">Password အသစ်</label>
+          <input type="password" id="newPassword" class="w-full px-3 py-2.5 text-xs font-bold" placeholder="Password အသစ်">
+        </div>
+      </div>
+
+      <!-- Data Backup & Restore (2 Separate Buttons) -->
+      <div class="border-t border-slate-800 pt-3 space-y-2">
+        <label id="t_backupSectionTitle" class="block text-xs font-bold text-amber-400">💾 စာရင်းများ Backup သိမ်းရန် / ပြန်ထည့်ရန်</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="exportBackupJSON()" class="py-2.5 px-2 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold rounded-xl cursor-pointer">
+            <span id="t_backupExportBtn">📤 စာရင်း Backup ထုတ်သိမ်းရန်</span>
+          </button>
+          <button type="button" onclick="document.getElementById('backupFileInput').click()" class="py-2.5 px-2 bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-[11px] font-bold rounded-xl cursor-pointer">
+            <span id="t_backupRestoreBtn">📥 Backup စာရင်း ပြန်ထည့်ရန်</span>
+          </button>
+        </div>
+        <input type="file" id="backupFileInput" accept=".json,application/json" onchange="importBackupJSON(event)" style="display:none;">
+      </div>
+
+      <div class="flex space-x-2 pt-2 border-t border-slate-800">
+        <button type="button" id="t_setCancelBtn" onclick="closeChangePasswordModal()" class="w-1/2 py-2.5 bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold rounded-xl cursor-pointer">မလုပ်တော့ပါ</button>
+        <button type="button" id="t_setSaveBtn" onclick="saveSettings()" class="w-1/2 py-2.5 bg-amber-500 text-slate-950 text-xs font-bold rounded-xl shadow-md cursor-pointer">သိမ်းဆည်းမည်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM DELETE CONFIRMATION MODAL -->
+  <div id="deleteConfirmModal" style="display:none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-cardBg border border-rose-500/40 w-full max-w-xs rounded-3xl p-5 space-y-4 shadow-2xl my-auto text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center mx-auto text-rose-400 text-xl">🗑️</div>
+      <div class="space-y-1.5">
+        <h3 id="t_delConfirmTitle" class="text-sm font-bold text-rose-400">ဖျက်သိမ်းရန် အတည်ပြုပါ</h3>
+        <p id="delConfirmMessage" class="text-xs text-slate-300 leading-relaxed break-words">ဤစာရင်းကို အမှန်တကယ် ဖျက်သိမ်းလိုပါသလား?</p>
+      </div>
+      <div class="flex space-x-2 pt-2 border-t border-slate-800">
+        <button type="button" id="t_delCancelBtn" onclick="closeDeleteConfirmModal()" class="w-1/2 py-2.5 bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold rounded-xl cursor-pointer">မဖျက်တော့ပါ</button>
+        <button type="button" id="t_delProceedBtn" onclick="confirmPendingDelete()" class="w-1/2 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl shadow-md cursor-pointer">ဖျက်မည်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN PDF TEMPLATES FOR html2canvas -->
+  <div style="position: fixed; left: -9999px; top: 0; width: 650px; pointer-events: none;">
+    <!-- Borrowers Compact Table PDF Template (Supports Auto Multi-Page) -->
+    <div id="pdfBorrowersTemplate" class="bg-white text-slate-900 p-7 pdf-bold-frame space-y-4" style="width: 650px; font-family: 'Pyidaungsu', sans-serif; letter-spacing: 0;">
+      <div class="text-center border-b-2 border-slate-300 pb-3 space-y-1">
+        <h2 id="pdfBlTeamName" class="text-2xl font-bold text-indigo-950" style="letter-spacing: 0; line-height: 1.5;">မိသားစု စီးပွားရေး စာရင်း</h2>
+        <p id="pdfBlSubtitle" class="text-base font-bold text-rose-700" style="letter-spacing: 0; line-height: 1.4;">💳 ချေးငွေရယူထားသူများ စာရင်းချုပ်</p>
+        <p id="pdfBlDate" class="text-xs font-bold text-slate-500">Date: 01/12/2026</p>
+      </div>
+
+      <!-- Summary Strip -->
+      <div class="grid grid-cols-3 gap-2.5 bg-rose-50 border-2 border-rose-300 rounded-2xl p-3 text-center">
+        <div>
+          <span id="pdfBlCountLbl" class="block text-[11px] font-bold text-slate-600">ချေးယူထားသူ</span>
+          <span id="pdfBlCount" class="text-base font-black text-slate-900">0 ဦး</span>
+        </div>
+        <div class="border-x border-rose-200">
+          <span id="pdfBlPrincipalLbl" class="block text-[11px] font-bold text-slate-600">ချေးငွေအရင်း ပေါင်း</span>
+          <span id="pdfBlPrincipal" class="text-base font-black text-amber-700">0 ကျပ်</span>
+        </div>
+        <div>
+          <span id="pdfBlInterestLbl" class="block text-[11px] font-bold text-slate-600">ပေးရန်အတိုး ပေါင်း</span>
+          <span id="pdfBlInterest" class="text-base font-black text-rose-700">0 ကျပ်</span>
+        </div>
+      </div>
+
+      <!-- Compact Table -->
+      <table class="w-full border-collapse text-xs" style="border: 2px solid #1e293b;">
+        <thead>
+          <tr class="bg-slate-800 text-white">
+            <th id="pdfBlThNo" class="py-2.5 px-2 text-center border border-slate-600 w-12">စဉ်</th>
+            <th id="pdfBlThName" class="py-2.5 px-3 text-left border border-slate-600">အဖွဲ့ဝင် အမည်</th>
+            <th id="pdfBlThPrincipal" class="py-2.5 px-3 text-right border border-slate-600">ချေးငွေအရင်း</th>
+            <th id="pdfBlThInterest" class="py-2.5 px-3 text-right border border-slate-600">ပေးရန်အတိုး</th>
+            <th id="pdfBlThTotal" class="py-2.5 px-3 text-right border border-slate-600">စုစုပေါင်း</th>
+          </tr>
+        </thead>
+        <tbody id="pdfBlTableBody">
+          <!-- Rows injected dynamically -->
+        </tbody>
+        <tfoot>
+          <tr class="bg-emerald-100 font-black text-slate-950 text-sm" style="border-top: 2.5px solid #1e293b;">
+            <td id="pdfBlFootLbl" colspan="2" class="py-3 px-3 text-right border border-slate-400">စုစုပေါင်းချုပ်</td>
+            <td id="pdfBlFootPrincipal" class="py-3 px-3 text-right border border-slate-400 text-amber-900">0</td>
+            <td id="pdfBlFootInterest" class="py-3 px-3 text-right border border-slate-400 text-rose-800">0</td>
+            <td id="pdfBlFootGrand" class="py-3 px-3 text-right border border-slate-400 text-emerald-950">0 ကျပ်</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div id="pdfBlFooterNote" class="text-center pt-3 border-t border-slate-200 text-xs font-bold text-slate-500" style="letter-spacing: 0;">
+        ဤ အစီရင်ခံစာသည် စနစ်မှ စာရင်းများအတိုင်း အလိုအလျောက် ထုတ်ပေးခြင်း ဖြစ်ပါသည်။
+      </div>
+    </div>
+
+    <!-- Upgraded Dashboard PDF Template -->
+    <div id="pdfDashboardTemplate" class="bg-white text-slate-900 p-8 pdf-bold-frame space-y-6" style="width: 600px; font-family: 'Pyidaungsu', sans-serif; letter-spacing: 0;">
+      <div class="text-center border-b-2 border-slate-300 pb-4 space-y-1">
+        <h2 id="pdfDashTeamName" class="text-2xl font-bold text-indigo-950" style="letter-spacing: 0; line-height: 1.5;">မိသားစု စီးပွားရေး စာရင်း</h2>
+        <p id="pdfDashSubtitle" class="text-sm font-bold text-slate-600" style="letter-spacing: 0; line-height: 1.4;">အဖွဲ့လိုက် စုကြေး & ချေးငွေ အကျဉ်းချုပ်</p>
+        <p id="pdfDashDate" class="text-xs font-bold text-slate-500 pt-1">Date: 26/11/2026</p>
+      </div>
+      <div class="bg-emerald-50 border-[2.5px] border-emerald-600 rounded-2xl p-4 flex justify-between items-center">
+        <span id="pdfDashSec1Lbl" class="font-bold text-emerald-950 text-sm" style="letter-spacing: 0;">၁။ စုစုပေါင်း ငွေကြေး & အတိုးရရှိမှု</span>
+        <span class="text-xl font-black text-emerald-700"><span id="pdfDashSavingsVal">0</span> <span class="currency-label">ကျပ်</span></span>
+      </div>
+      <div class="bg-amber-50 border-[2.5px] border-amber-500 rounded-2xl p-4 flex justify-between items-center">
+        <span id="pdfDashSec2Lbl" class="font-bold text-amber-950 text-sm" style="letter-spacing: 0;">၂။ ချေးငွေ စုစုပေါင်း (အရင်း)</span>
+        <span class="text-xl font-black text-rose-700"><span id="pdfDashLoanVal">0</span> <span class="currency-label">ကျပ်</span></span>
+      </div>
+      <div class="bg-indigo-50 border-[2.5px] border-indigo-600 rounded-2xl p-5 flex justify-between items-center">
+        <span id="pdfDashSec3Lbl" class="font-bold text-indigo-950 text-base" style="letter-spacing: 0;">လက်ကျန်ငွေ စုစုပေါင်း</span>
+        <span id="pdfDashNetVal" class="text-2xl font-black text-indigo-900">+0 ကျပ်</span>
+      </div>
+      <div id="pdfDashFooterNote" class="text-center pt-5 border-t-2 border-slate-200 text-xs font-bold text-slate-500" style="letter-spacing: 0;">
+        ဤ အစီရင်ခံစာသည် စနစ်မှ စာရင်းများအတိုင်း အလိုအလျောက် ထုတ်ပေးခြင်း ဖြစ်ပါသည်။
+      </div>
+    </div>
+
+    <!-- Member Statement PDF Template -->
+    <div id="pdfStatementTemplate" class="bg-white text-slate-900 p-7 pdf-bold-frame space-y-4" style="width: 600px; font-family: 'Pyidaungsu', sans-serif; letter-spacing: 0;">
+      <div class="text-center border-b-2 border-slate-800 pb-3.5">
+        <h2 id="pdfStmtTeamName" class="text-2xl font-bold text-indigo-950" style="letter-spacing: 0; line-height: 1.5;">မိသားစု စီးပွားရေး စာရင်း</h2>
+        <p id="pdfStmtSubTitle" class="text-sm text-slate-500">အဖွဲ့ဝင် လစဉ် ငွေစာရင်း အခိုင်အမာ (Monthly Statement)</p>
+        <p id="pdfStmtDate" class="text-xs text-slate-400 mt-1">Date: 27-10-2026</p>
+      </div>
+
+      <div class="bg-slate-100 border-2 border-slate-300 px-5 py-3.5 rounded-xl flex items-center">
+        <div class="flex items-baseline gap-3">
+          <span id="pdfStmtNameLbl" class="text-sm font-bold text-slate-600">အဖွဲ့ဝင် အမည်</span>
+          <span id="pdfStmtName" class="text-2xl font-black text-indigo-950" style="letter-spacing: 0; line-height: 1.4;">---</span>
+        </div>
+      </div>
+
+      <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-4 space-y-2 text-xs">
+        <div id="pdfStmtSec1" class="font-bold text-emerald-900 text-sm border-b border-emerald-200 pb-1.5">၁။ စုကြေးငွေနှင့် ရရှိထားသော အတိုးဝေစု</div>
+        <div class="flex justify-between text-sm"><span id="pdfStmtSavingsLbl">စုစုပေါင်း စုဆောင်းပြီး အရင်း</span> <span id="pdfStmtSavings" class="font-bold text-emerald-800">0 ကျပ်</span></div>
+        <div class="flex justify-between text-sm"><span id="pdfStmtIntShareLbl">စုစုပေါင်း ရရှိထားသော အတိုးဝေစု</span> <span id="pdfStmtInterestShare" class="font-bold text-emerald-800">0 ကျပ်</span></div>
+        <div class="flex justify-between border-t border-emerald-200 pt-1.5 font-bold text-emerald-950 text-sm"><span id="pdfStmtTotSavLbl">စုစုပေါင်း ရရန် ငွေစုစုပေါင်း</span> <span id="pdfStmtTotalSavings">0 ကျပ်</span></div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2 text-xs">
+        <div id="pdfStmtSec2" class="font-bold text-amber-900 text-sm border-b border-amber-200 pb-1.5">၂။ ချေးယူထားသော ငွေစာရင်း လက်ကျန်</div>
+        <div class="flex justify-between text-sm"><span id="pdfStmtLoanLbl">ချေးယူထားသော အရင်း</span> <span id="pdfStmtLoan" class="font-bold text-amber-800">0 ကျပ်</span></div>
+        <div class="bg-white border border-amber-200 rounded-xl p-3 space-y-1.5 text-xs">
+          <div class="flex justify-between">
+            <span id="pdfStmtTier2Lbl" class="text-slate-700 font-bold">• ၂% အတိုး (0 ကျပ်)</span>
+            <span id="pdfStmtTier2Val" class="font-bold text-emerald-700">0 ကျပ်</span>
+          </div>
+          <div class="flex justify-between">
+            <span id="pdfStmtTier5Lbl" class="text-slate-700 font-bold">• ၅% အတိုး (0 ကျပ်)</span>
+            <span id="pdfStmtTier5Val" class="font-bold text-rose-700">0 ကျပ်</span>
+          </div>
+        </div>
+        <div class="flex justify-between text-sm"><span id="pdfStmtIntLbl">လစဉ် ပေးရန် အတိုး</span> <span id="pdfStmtInterest" class="font-bold text-amber-800">0 ကျပ်</span></div>
+        <div class="flex justify-between border-t border-amber-200 pt-1.5 font-bold text-amber-950 text-sm"><span id="pdfStmtTotLoanLbl">ချေးငွေ စုစုပေါင်း</span> <span id="pdfStmtTotalPayable">0 ကျပ်</span></div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-300 rounded-xl p-4 space-y-2 text-xs">
+        <div id="pdfStmtSec3" class="font-bold text-slate-900 text-sm border-b border-slate-200 pb-1.5">၃။ အပြီးသတ် စာရင်းချုပ် (Net Calculation)</div>
+        <div class="flex justify-between text-sm"><span id="pdfStmtCalcPlusLbl">(+) စုစုပေါင်း ငွေစု + အတိုးရရှိမှု</span> <span id="pdfStmtCalcPlus" class="font-bold text-emerald-700">0 ကျပ်</span></div>
+        <div class="flex justify-between text-sm"><span id="pdfStmtCalcMinusLbl">(-) နှုတ် - ချေးယူထားသော အရင်း + အတိုး</span> <span id="pdfStmtCalcMinus" class="font-bold text-rose-700">0 ကျပ်</span></div>
+        <div id="pdfStmtFinalBox" class="bg-emerald-100 border border-emerald-400 rounded-xl p-3 text-center mt-2">
+          <span id="pdfStmtCalcFinalLbl" class="block text-xs text-emerald-800 font-bold">အပြီးသတ် ရရန် စုစုပေါင်း လက်ကျန်ငွေ</span>
+          <span id="pdfStmtCalcNet" class="text-base font-black text-emerald-950">+0 ကျပ်</span>
+        </div>
+      </div>
+
+      <div id="pdfStmtFooterNote" class="text-center pt-4 text-xs text-slate-400 border-t">
+        ဤ အစီရင်ခံစာသည် စနစ်မှ စာရင်းများအတိုင်း အလိုအလျောက် ထုတ်ပေးခြင်း ဖြစ်ပါသည်။
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    function generateAppIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(0, 0, 180, 180, 40);
+        } else {
+          ctx.rect(0, 0, 180, 180);
+        }
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.4)';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(10, 10, 160, 160, 32);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(90, 105, 42, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(75, 55, 30, 14);
+
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.arc(90, 105, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('$', 90, 106);
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const appleIcon = document.getElementById('dynamicAppleIcon');
+        const favicon = document.getElementById('dynamicFavicon');
+        if (appleIcon) appleIcon.href = pngUrl;
+        if (favicon) favicon.href = pngUrl;
+      } catch (e) {
+        console.error('Icon generation failed', e);
+      }
+    }
+
+    let members = JSON.parse(localStorage.getItem('app_members') || JSON.stringify([
+      { id: 'M_1', name: 'သန်းဇော်', savings: 2800, interestShare: 0, loan: 3200, interest: 76 },
+      { id: 'M_2', name: 'သန္တာ', savings: 2800, interestShare: 0, loan: 2160, interest: 43.2 },
+      { id: 'M_3', name: 'ဇင်မာခိုင်', savings: 2800, interestShare: 0, loan: 4860, interest: 159 }
+    ]));
+    let monthlyHistory = JSON.parse(localStorage.getItem('app_monthly_history') || '[]');
+    let manualTotalSavings = parseFloat(localStorage.getItem('app_manual_savings') || '42000');
+    let savedTeamName = localStorage.getItem('app_team_name') || 'မိသားစု စီးပွားရေး စာရင်း';
+    let currentUsername = localStorage.getItem('app_username') || 'admin';
+    let currentPassword = localStorage.getItem('app_password') || '1234';
+    let currentLang = localStorage.getItem('app_lang') || 'my';
+    let activityLogs = JSON.parse(localStorage.getItem('app_activity_logs') || '[]');
+
+    function recordActivityLog(actionTitle, detailText) {
+      activityLogs.unshift({
+        id: 'LOG_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        title: actionTitle,
+        detail: detailText,
+        time: new Date().toLocaleString()
+      });
+      if (activityLogs.length > 80) {
+        activityLogs = activityLogs.slice(0, 80);
+      }
+      localStorage.setItem('app_activity_logs', JSON.stringify(activityLogs));
+    }
+
+    function clearZeroOnFocus(input) {
+      if (!input || input.readOnly) return;
+      if (input.value.trim() === '0') {
+        input.value = '';
+      }
+    }
+
+    function restoreZeroOnBlur(input) {
+      if (!input || input.readOnly) return;
+      const val = parseFormattedNumber(input.value);
+      input.value = formatNumber(val);
+    }
+
+    function getCurrency() {
+      return (translations[currentLang] && translations[currentLang].currency) || 'ကျပ်';
+    }
+
+    const translations = {
+      my: {
+        currency: 'ကျပ်',
+        loginTitle: 'စနစ်သို့ ဝင်ရောက်ရန်',
+        loginSubtitle: 'Username နှင့် Password ဖြင့် ဝင်ရောက်ပါ',
+        userLabel: 'Username',
+        passLabel: 'Password',
+        loginBtn: 'ဝင်ရောက်မည် (Login)',
+        headerSubtitle: 'အဖွဲ့လိုက် စုကြေး & ချေးငွေ စနစ်',
+        bannerTitle: 'အဖွဲ့လိုက် စုကြေး & ချေးငွေ အသင်း',
+        bannerDesc: 'လစဉ် စုငွေစာရင်းများနှင့် ချေးငွေအတိုးများကို လွယ်ကူစွာ စီမံခန့်ခွဲပါ။',
+        viewMembersBtn: '👥 အဖွဲ့ဝင် စာရင်းများ ကြည့်ရန်',
+        addMemberQuick: 'အဖွဲ့ဝင် အသစ်ထည့်ရန်',
+        dashboardQuick: 'လက်ကျန်ငွေ စာရင်းချုပ်',
+        backMenu: '⬅️ ပင်မစာမျက်နှာသို့',
+        addNewBtn: '➕ အသစ်ထည့်ရန်',
+        memberCount: (n) => `အဖွဲ့ဝင် (${n}) ဦး စာရင်း`,
+        searchPlaceholder: 'အဖွဲ့ဝင် အမည်ဖြင့် ရှာရန်...',
+        editMember: '✍️ ပြင်မည်',
+        viewSlip: '📄 စာရွက်',
+        delete: '🗑️ ဖျက်မည်',
+        modalTitle: 'အဖွဲ့ဝင် အချက်အလက် ပြင်ဆင်ရန်',
+        labelName: 'အဖွဲ့ဝင် အမည်',
+        labelSavings: 'လစဉ် စုကြေး အရင်း',
+        labelInterestShare: 'ရရှိထားသော အတိုး',
+        labelLoan: 'ချေးငွေ စုစုပေါင်း (အရင်း)',
+        labelInterest: 'ပေးရန် အတိုး (အလိုအလျောက်)',
+        cancelBtn: 'မလုပ်တော့ပါ',
+        saveBtn: 'သိမ်းဆည်းမည်',
+        dashTitle: '📈 လက်ကျန်ငွေ စာရင်းချုပ်',
+        dashSec1: '၁။ စုစုပေါင်း ငွေကြေးနှင့် အတိုးရရှိမှု',
+        dashSec2: '၂။ ချေးငွေ စုစုပေါင်း (အရင်း)',
+        dashSec3: 'လက်ကျန်ငွေ စုစုပေါင်း',
+        dashFooter: 'ဤ စာရင်းဇယားသည် စနစ်မှ စာရင်းများအတိုင်း အလိုအလျောက် ထုတ်ပေးခြင်း ဖြစ်ပါသည်။',
+        closeBtn: 'ပိတ်မည်',
+        sharePdfBtn: '🚀 PDF ပို့မည်',
+        stmtSubTitle: 'အဖွဲ့ဝင် လစဉ် ငွေစာရင်း အခိုင်အမာ (Monthly Statement)',
+        slipTeamHeader: 'အဖွဲ့လိုက် စုကြေး & ချေးငွေ အသင်း',
+        slipSec1: '၁။ စုကြေးငွေနှင့် ရရှိထားသော အတိုးဝေစု',
+        sSavingsLbl: 'စုစုပေါင်း စုဆောင်းပြီး အရင်း',
+        sIntShareLbl: 'စုစုပေါင်း ရရှိထားသော အတိုးဝေစု',
+        sTotSavLbl: 'စုစုပေါင်း ရရန် ငွေစုစုပေါင်း',
+        slipSec2: '၂။ ချေးယူထားသော ငွေစာရင်း လက်ကျန်',
+        sLoanLbl: 'ချေးယူထားသော အရင်း',
+        sIntLbl: 'လစဉ် ပေးရန် အတိုး',
+        sTotLoanLbl: 'ချေးငွေ စုစုပေါင်း',
+        slipSec3: '၃။ အပြီးသတ် စာရင်းချုပ် (Net Calculation)',
+        calcPlusLbl: '(+) စုစုပေါင်း ငွေစု + အတိုးရရှိမှု',
+        calcMinusLbl: '(-) နှုတ် - ချေးယူထားသော အရင်း + အတိုး',
+        calcFinalLbl: 'အပြီးသတ် ရရန် စုစုပေါင်း လက်ကျန်ငွေ',
+        calcFinalPayableLbl: 'အပြီးသတ် ပေးဆောင်ရန် ကျန်ရှိငွေ',
+        settingsTitle: '⚙️ အဖွဲ့ & လော့ဂ်အင် ပြင်ဆင်ရန်',
+        setTeamName: 'အဖွဲ့/အစည်း အမည်',
+        setUsername: 'Username အသစ်',
+        setPassword: 'Password အသစ်',
+        toastSaved: '✅ အချက်အလက်များကို အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ',
+        toastLoginOk: 'အောင်မြင်စွာ ဝင်ရောက်ပြီးပါပြီ',
+        toastLoginErr: 'Username သို့မဟုတ် Password မှားယွင်းနေပါသည်။',
+        toastWrongUser: '⚠️ Username မှားယွင်းနေပါသည်။ ပြန်လည်စစ်ဆေးပါ။',
+        toastWrongPass: '⚠️ Password မှားယွင်းနေပါသည်။ ပြန်လည်စစ်ဆေးပါ။',
+        toastWrongBoth: '⚠️ Username နှင့် Password နှစ်ခုလုံး မှားယွင်းနေပါသည်။',
+        toastDeleted: '🗑️ အဖွဲ့ဝင်ကို အောင်မြင်စွာ ဖျက်ပြီးပါပြီ',
+        memberNotFound: 'အဖွဲ့ဝင် စာရင်း မရှိသေးပါ',
+        monthlyTitle: '💰 လစဉ် စုငွေ & အတိုး ရရှိမှု ထည့်သွင်းရန်',
+        monthlySub: 'အဖွဲ့ဝင်များသို့ အလိုအလျောက် ညီတူညီမျှ ခွဲဝေပေးမည်',
+        labelMonth: 'လအမည် (ဥပမာ - ၁၀ လပိုင်း)',
+        labelAddSavings: 'ဒီလ ရရှိသော စုကြေးငွေ',
+        labelAddInterest: 'ဒီလ ရရှိသော အတိုးငွေ',
+        mInfo1: '💡 အလိုအလျောက် တွက်ချက်ပုံ -',
+        mInfo2: '• စုကြေး + အတိုး စုစုပေါင်းကို "လက်ကျန်ငွေ စာရင်းချုပ်" တွင် ပေါင်းထည့်ပေးမည်။',
+        mInfo3: '• ရှိပြီးသား အဖွဲ့ဝင်များထံ စုကြေးအရင်း သီးသန့်၊ အတိုး သီးသန့် ညီတူညီမျှ ခွဲဝေပေးမည်။',
+        mSubmitBtn: 'ထည့်သွင်း ခွဲဝေမည်',
+        historyTitle: '📜 ထည့်သွင်းပြီးလများ မှတ်တမ်း',
+        activityLogTitle: '📝 စာရင်းပြောင်းလဲမှု Log မှတ်တမ်း',
+        noHistory: 'ထည့်သွင်းထားသော လစဉ်မှတ်တမ်း မရှိသေးပါ',
+        noActivityLog: 'ပြောင်းလဲမှု Log မှတ်တမ်း မရှိသေးပါ',
+        noMembersErr: 'အဖွဲ့ဝင် အနည်းဆုံး ၁ ဦး ရှိရန် လိုအပ်ပါသည်။',
+        toastHistoryDeleted: '🗑️ လစဉ်မှတ်တမ်းကို ဖျက်ပြီး စာရင်းများ ပြန်လည်ညှိပေးပြီးပါပြီ',
+        recInterestTitle: 'ဒီလ ရမည့် အတိုးစာရင်း',
+        recInterestSub: '၂% နှင့် ၅% အတိုးနှုန်း ခွဲခြမ်းစိတ်ဖြာ ကြည့်ရှုရန်',
+        riTotalLabel: 'ဒီလ ရရှိမည့် စုစုပေါင်း အတိုးငွေ',
+        riRuleNote: '(စုကြေးအရင်း + ရရှိအတိုး) ပမာဏအထိ ၂% ၊ ကျော်လွန်ချေးငွေအတွက် ၅%',
+        riListTitle: '👥 အဖွဲ့ဝင် တစ်ဦးချင်း ပေးရန် အတိုးစာရင်း',
+        riNoBorrowers: 'လက်ရှိတွင် အတိုးပေးရန် ရှိသူ မရှိသေးပါ',
+        riRate2Label: 'ပုံမှန်အတိုး',
+        riRate5Label: 'ကျော်လွန်ချေးငွေ',
+        autoInterestHint: '💡 (စုကြေးအရင်း + ရရှိအတိုး) အထိ ၂% နှင့် ပိုချေးငွေအပေါ် ၅% ဖြင့် အလိုအလျောက် တွက်ချက်ပေးပါသည်။ ပေးရန် အတိုးကို ကိုယ်တိုင်ပြင်ဆင်မရအောင် ထိန်းချုပ်ထားပါသည်။',
+        borrowersTitle: 'ချေးငွေရယူထားသူများ စာရင်း',
+        borrowersSub: 'ချေးငွေအရင်း၊ ပေးရန်အတိုး နှင့် စုစုပေါင်း ကြည့်ရှုရန်',
+        blCountLabel: 'ချေးယူထားသူ စုစုပေါင်း',
+        blPrincipalLabel: 'ချေးငွေအရင်း စုစုပေါင်း',
+        blInterestLabel: 'ပေးရန်အတိုး စုစုပေါင်း',
+        blGrandLabel: 'အရင်း + အတိုး စုစုပေါင်း',
+        blListHeader: '👥 တစ်ဦးချင်း ချေးငွေနှင့် အတိုးစာရင်း',
+        blNoData: 'လက်ရှိတွင် ချေးငွေယူထားသူ မရှိသေးပါ',
+        unitPerson: 'ဦး',
+        shortPrincipal: 'အရင်း',
+        shortInterest: 'အတိုး',
+        shortSavings: 'စုငွေ',
+        shortTotal: 'ပေါင်း',
+        riSavingsEquityLbl: 'စုကြေး+အတိုးပေါင်း',
+        riLoanPrincipalLbl: 'ချေးငွေအရင်း',
+        thNo: 'စဉ်',
+        pdfCreating: 'PDF ဖိုင် ဖန်တီးနေပါသည်...',
+        pdfSharedOk: 'အောင်မြင်စွာ ပို့ပြီးပါပြီ',
+        pdfDownloadedOk: 'PDF ဖိုင် ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ',
+        pdfError: 'PDF ထုတ်ယူရာတွင် အမှားအယွင်းရှိပါသည်',
+        backupExportOk: '✅ Backup ဖိုင်ကို အောင်မြင်စွာ ထုတ်သိမ်းပြီးပါပြီ',
+        backupInvalid: '❌ Backup ဖိုင်ပုံစံ မှားယွင်းနေပါသည်',
+        backupImportOk: (n) => `✅ Backup စာရင်း (အဖွဲ့ဝင် ${n} ဦး) ပြန်ထည့်ပြီးပါပြီ`,
+        backupReadErr: '❌ Backup ဖိုင် ဖတ်ယူရာတွင် အမှားအယွင်းရှိပါသည်',
+        namePlaceholder: 'အမည်ထည့်ရန်',
+        monthPlaceholder: 'ဥပမာ - ၁၀ လပိုင်း (Oct)',
+        backupSectionTitle: '💾 စာရင်းများ Backup သိမ်းရန် / ပြန်ထည့်ရန်',
+        backupExportBtn: '📤 စာရင်း Backup ထုတ်သိမ်းရန်',
+        backupRestoreBtn: '📥 Backup စာရင်း ပြန်ထည့်ရန်',
+        delConfirmTitle: 'ဖျက်သိမ်းရန် အတည်ပြုပါ',
+        delConfirmMemberMsg: (name) => `"${name}" ၏ စာရင်းကို အမှန်တကယ် ဖျက်သိမ်းလိုပါသလား?`,
+        delConfirmHistoryMsg: (month) => `"${month}" လစဉ်ခွဲဝေမှု မှတ်တမ်းကို ဖျက်ပြီး ငွေစာရင်းများ ပြန်လည်နှုတ်ယူလိုပါသလား?`,
+        delCancelBtn: 'မဖျက်တော့ပါ',
+        delProceedBtn: 'ဖျက်မည်'
+      },
+      en: {
+        currency: 'MMK',
+        loginTitle: 'System Login',
+        loginSubtitle: 'Enter with Username and Password',
+        userLabel: 'Username',
+        passLabel: 'Password',
+        loginBtn: 'Login',
+        headerSubtitle: 'Group Savings & Loan System',
+        bannerTitle: 'Group Savings & Loan Association',
+        bannerDesc: 'Easily manage monthly savings and loan interests.',
+        viewMembersBtn: '👥 View Members List',
+        addMemberQuick: 'Add New Member',
+        dashboardQuick: 'Balance Summary',
+        backMenu: '⬅️ Back to Home',
+        addNewBtn: '➕ Add New',
+        memberCount: (n) => `Members (${n}) List`,
+        searchPlaceholder: 'Search member name...',
+        editMember: '✍️ Edit',
+        viewSlip: '📄 Slip',
+        delete: '🗑️ Delete',
+        modalTitle: 'Member Information Details',
+        labelName: 'Member Name',
+        labelSavings: 'Monthly Savings Principal',
+        labelInterestShare: 'Accrued Interest Share',
+        labelLoan: 'Principal Loan',
+        labelInterest: 'Monthly Interest Payable (Auto)',
+        cancelBtn: 'Cancel',
+        saveBtn: 'Save',
+        dashTitle: '📈 Balance Summary',
+        dashSec1: '1. Total Funds & Interest Earned',
+        dashSec2: '2. Total Loans (Principal)',
+        dashSec3: 'Total Net Balance',
+        dashFooter: 'This report is automatically calculated by the system.',
+        closeBtn: 'Close',
+        sharePdfBtn: '🚀 Share PDF',
+        stmtSubTitle: 'Monthly Statement of Account',
+        slipTeamHeader: 'Group Savings & Loan Association',
+        slipSec1: '1. Savings & Interest Share',
+        sSavingsLbl: 'Total Savings Principal',
+        sIntShareLbl: 'Total Interest Share',
+        sTotSavLbl: 'Total Receivable Funds',
+        slipSec2: '2. Loan Balances',
+        sLoanLbl: 'Principal Loan',
+        sIntLbl: 'Monthly Interest',
+        sTotLoanLbl: 'Total Loan',
+        slipSec3: '3. Net Calculation',
+        calcPlusLbl: '(+) Total Savings + Interest',
+        calcMinusLbl: '(-) Less - Principal Loan + Interest',
+        calcFinalLbl: 'Final Net Balance Receivable',
+        calcFinalPayableLbl: 'Final Net Balance Payable',
+        settingsTitle: '⚙️ Team & Login Settings',
+        setTeamName: 'Team / Organization Name',
+        setUsername: 'New Username',
+        setPassword: 'New Password',
+        toastSaved: '✅ Information successfully saved',
+        toastLoginOk: 'Successfully logged in',
+        toastLoginErr: 'Incorrect Username or Password.',
+        toastWrongUser: '⚠️ Incorrect Username. Please check and try again.',
+        toastWrongPass: '⚠️ Incorrect Password. Please check and try again.',
+        toastWrongBoth: '⚠️ Both Username and Password are incorrect.',
+        toastDeleted: '🗑️ Member successfully deleted',
+        memberNotFound: 'No member records found',
+        monthlyTitle: '💰 Add Monthly Savings & Interest',
+        monthlySub: 'Will automatically distribute equally to members',
+        labelMonth: 'Month (e.g. Month 10 / Oct)',
+        labelAddSavings: 'Monthly Savings Received',
+        labelAddInterest: 'Monthly Interest Earned',
+        mInfo1: '💡 Auto-calculation Guide:',
+        mInfo2: '• (Savings + Interest) will be added to Total Funds in Dashboard.',
+        mInfo3: '• Distributes Savings & Interest equally across all members.',
+        mSubmitBtn: 'Add & Distribute',
+        historyTitle: '📜 Monthly Entry History',
+        activityLogTitle: '📝 Activity & Audit Log',
+        noHistory: 'No monthly entries added yet',
+        noActivityLog: 'No activity logs recorded yet',
+        noMembersErr: 'At least 1 member is required.',
+        toastHistoryDeleted: '🗑️ Monthly entry deleted and balances adjusted',
+        recInterestTitle: 'Monthly Receivable Interest',
+        recInterestSub: 'View 2% & 5% split-rate interest breakdown',
+        riTotalLabel: 'Total Receivable Interest This Month',
+        riRuleNote: '2% up to (Savings + Interest Share), 5% on excess loan amount',
+        riListTitle: '👥 Individual Member Interest Payable',
+        riNoBorrowers: 'No members with interest payable currently',
+        riRate2Label: 'Savings-backed interest',
+        riRate5Label: 'Excess loan',
+        autoInterestHint: '💡 Auto-calculates 2% up to (Savings + Interest Share) & 5% on excess loan. Locked against manual edits.',
+        borrowersTitle: 'Active Borrowers List',
+        borrowersSub: 'View loan principal, payable interest & combined total',
+        blCountLabel: 'Total Borrowers',
+        blPrincipalLabel: 'Total Principal Loan',
+        blInterestLabel: 'Total Interest Payable',
+        blGrandLabel: 'Total Principal + Interest',
+        blListHeader: '👥 Individual Borrower Breakdown',
+        blNoData: 'No active borrowers found currently',
+        unitPerson: 'Members',
+        shortPrincipal: 'Principal',
+        shortInterest: 'Interest',
+        shortSavings: 'Savings',
+        shortTotal: 'Total',
+        riSavingsEquityLbl: 'Savings + Interest',
+        riLoanPrincipalLbl: 'Principal Loan',
+        thNo: 'No.',
+        pdfCreating: 'Generating PDF file...',
+        pdfSharedOk: 'Shared successfully',
+        pdfDownloadedOk: 'PDF downloaded successfully',
+        pdfError: 'Error generating PDF file',
+        backupExportOk: '✅ Backup file exported successfully',
+        backupInvalid: '❌ Invalid backup file format',
+        backupImportOk: (n) => `✅ Restored backup (${n} members)`,
+        backupReadErr: '❌ Error reading backup file',
+        namePlaceholder: 'Enter member name',
+        monthPlaceholder: 'e.g. Month 10 (Oct)',
+        backupSectionTitle: '💾 Backup & Restore Data',
+        backupExportBtn: '📤 Export Backup File',
+        backupRestoreBtn: '📥 Restore Backup File',
+        delConfirmTitle: 'Confirm Deletion',
+        delConfirmMemberMsg: (name) => `Are you sure you want to delete "${name}"?`,
+        delConfirmHistoryMsg: (month) => `Delete "${month}" monthly entry and reverse distributed balances?`,
+        delCancelBtn: 'Cancel',
+        delProceedBtn: 'Delete'
+      },
+      ms: {
+        currency: 'RM',
+        loginTitle: 'Log Masuk Sistem',
+        loginSubtitle: 'Sila masukkan Nama Pengguna & Kata Laluan',
+        userLabel: 'Nama Pengguna',
+        passLabel: 'Kata Laluan',
+        loginBtn: 'Log Masuk',
+        headerSubtitle: 'Sistem Simpanan & Pinjaman Kumpulan',
+        bannerTitle: 'Persatuan Simpanan & Pinjaman Kumpulan',
+        bannerDesc: 'Urus simpanan bulanan dan faedah pinjaman dengan mudah.',
+        viewMembersBtn: '👥 Lihat Senarai Ahli',
+        addMemberQuick: 'Tambah Ahli Baru',
+        dashboardQuick: 'Ringkasan Baki',
+        backMenu: '⬅️ Kembali ke Utama',
+        addNewBtn: '➕ Tambah Baru',
+        memberCount: (n) => `Senarai Ahli (${n})`,
+        searchPlaceholder: 'Cari nama ahli...',
+        editMember: '✍️ Edit',
+        viewSlip: '📄 Penyata',
+        delete: '🗑️ Padam',
+        modalTitle: 'Maklumat Ahli',
+        labelName: 'Nama Ahli',
+        labelSavings: 'Prinsipal Simpanan Bulanan',
+        labelInterestShare: 'Bahagian Faedah Diperolehi',
+        labelLoan: 'Prinsipal Pinjaman',
+        labelInterest: 'Faedah Bulanan Perlu Dibayar (Auto)',
+        cancelBtn: 'Batal',
+        saveBtn: 'Simpan',
+        dashTitle: '📈 Ringkasan Baki',
+        dashSec1: '1. Jumlah Dana & Perolehan Faedah',
+        dashSec2: '2. Jumlah Pinjaman (Prinsipal)',
+        dashSec3: 'Jumlah Baki Bersih',
+        dashFooter: 'Laporan ini dijana secara automatik oleh sistem.',
+        closeBtn: 'Tutup',
+        sharePdfBtn: '🚀 Kongsi PDF',
+        stmtSubTitle: 'Penyata Akaun Bulanan',
+        slipTeamHeader: 'Persatuan Simpanan & Pinjaman Kumpulan',
+        slipSec1: '1. Simpanan & Bahagian Faedah',
+        sSavingsLbl: 'Jumlah Prinsipal Simpanan',
+        sIntShareLbl: 'Jumlah Bahagian Faedah',
+        sTotSavLbl: 'Jumlah Dana Diterima',
+        slipSec2: '2. Baki Pinjaman',
+        sLoanLbl: 'Prinsipal Pinjaman',
+        sIntLbl: 'Faedah Bulanan',
+        sTotLoanLbl: 'Jumlah Pinjaman',
+        slipSec3: '3. Pengiraan Bersih',
+        calcPlusLbl: '(+) Jumlah Simpanan + Faedah',
+        calcMinusLbl: '(-) Tolak - Prinsipal Pinjaman + Faedah',
+        calcFinalLbl: 'Baki Bersih Akhir Diterima',
+        calcFinalPayableLbl: 'Baki Bersih Akhir Perlu Dibayar',
+        settingsTitle: '⚙️ Tetapan Kumpulan & Log Masuk',
+        setTeamName: 'Nama Kumpulan / Organisasi',
+        setUsername: 'Nama Pengguna Baru',
+        setPassword: 'Kata Laluan Baru',
+        toastSaved: '✅ Maklumat berjaya disimpan',
+        toastLoginOk: 'Berjaya log masuk',
+        toastLoginErr: 'Nama Pengguna atau Kata Laluan salah.',
+        toastWrongUser: '⚠️ Nama Pengguna salah. Sila semak semula.',
+        toastWrongPass: '⚠️ Kata Laluan salah. Sila semak semula.',
+        toastWrongBoth: '⚠️ Nama Pengguna dan Kata Laluan kedua-duanya salah.',
+        toastDeleted: '🗑️ Ahli berjaya dipadam',
+        memberNotFound: 'Tiada rekod ahli',
+        monthlyTitle: '💰 Tambah Simpanan & Faedah Bulanan',
+        monthlySub: 'Akan diagihkan secara saksama kepada semua ahli',
+        labelMonth: 'Bulan (contoh: Bulan 10)',
+        labelAddSavings: 'Simpanan Bulanan Diterima',
+        labelAddInterest: 'Faedah Bulanan Diperolehi',
+        mInfo1: '💡 Panduan Pengiraan Automatik:',
+        mInfo2: '• (Simpanan + Faedah) ditambah ke Jumlah Dana Ringkasan.',
+        mInfo3: '• Agih simpanan & faedah secara saksama kepada ahli.',
+        mSubmitBtn: 'Tambah & Agih',
+        historyTitle: '📜 Sejarah Kemasukan Bulanan',
+        activityLogTitle: '📝 Log Aktiviti & Perubahan',
+        noHistory: 'Tiada kemasukan rekod bulanan',
+        noActivityLog: 'Tiada log aktiviti direkodkan',
+        noMembersErr: 'Sekurang-kurangnya 1 ahli diperlukan.',
+        toastHistoryDeleted: '🗑️ Rekod bulanan dipadam dan baki diselaraskan',
+        recInterestTitle: 'Senarai Faedah Bulanan Diterima',
+        recInterestSub: 'Lihat pecahan kadar faedah 2% & 5%',
+        riTotalLabel: 'Jumlah Faedah Diterima Bulan Ini',
+        riRuleNote: '2% sehingga (Simpanan + Faedah), 5% atas pinjaman lebihan',
+        riListTitle: '👥 Faedah Perlu Dibayar Setiap Ahli',
+        riNoBorrowers: 'Tiada ahli perlu membayar faedah buat masa ini',
+        riRate2Label: 'Faedah dalam simpanan',
+        riRate5Label: 'Pinjaman lebihan',
+        autoInterestHint: '💡 Kira automatik 2% sehingga (Simpanan + Faedah) & 5% atas lebihan. Dikunci daripada suntingan manual.',
+        borrowersTitle: 'Senarai Peminjam Aktif',
+        borrowersSub: 'Lihat prinsipal pinjaman, faedah & jumlah keseluruhan',
+        blCountLabel: 'Jumlah Peminjam',
+        blPrincipalLabel: 'Jumlah Prinsipal Pinjaman',
+        blInterestLabel: 'Jumlah Faedah Perlu Dibayar',
+        blGrandLabel: 'Jumlah Prinsipal + Faedah',
+        blListHeader: '👥 Pecahan Setiap Peminjam',
+        blNoData: 'Tiada peminjam aktif buat masa ini',
+        unitPerson: 'Ahli',
+        shortPrincipal: 'Prinsipal',
+        shortInterest: 'Faedah',
+        shortSavings: 'Simpanan',
+        shortTotal: 'Jumlah',
+        riSavingsEquityLbl: 'Simpanan + Faedah',
+        riLoanPrincipalLbl: 'Prinsipal Pinjaman',
+        thNo: 'Bil',
+        pdfCreating: 'Menjana fail PDF...',
+        pdfSharedOk: 'Berjaya dikongsi',
+        pdfDownloadedOk: 'Fail PDF berjaya dimuat turun',
+        pdfError: 'Ralat menjana fail PDF',
+        backupExportOk: '✅ Fail backup berjaya disimpan',
+        backupInvalid: '❌ Format fail backup tidak sah',
+        backupImportOk: (n) => `✅ Data backup (${n} ahli) berjaya dipulihkan`,
+        backupReadErr: '❌ Ralat membaca fail backup',
+        namePlaceholder: 'Masukkan nama ahli',
+        monthPlaceholder: 'contoh: Bulan 10 (Okt)',
+        backupSectionTitle: '💾 Simpan & Pulihkan Data Backup',
+        backupExportBtn: '📤 Simpan Fail Backup',
+        backupRestoreBtn: '📥 Pulihkan Fail Backup',
+        delConfirmTitle: 'Sahkan Pemadaman',
+        delConfirmMemberMsg: (name) => `Adakah anda pasti mahu memadam rekod "${name}"?`,
+        delConfirmHistoryMsg: (month) => `Padam rekod bulanan "${month}" dan selaraskan semula baki?`,
+        delCancelBtn: 'Batal',
+        delProceedBtn: 'Padam'
+      },
+      ne: {
+        currency: 'NPR',
+        loginTitle: 'प्रणाली लगइन',
+        loginSubtitle: 'प्रयोगकर्ता नाम र पासवर्ड प्रविष्ट गर्नुहोस्',
+        userLabel: 'प्रयोगकर्ता नाम',
+        passLabel: 'पासवर्ड',
+        loginBtn: 'लगइन गर्नुहोस्',
+        headerSubtitle: 'समूह बचत तथा ऋण प्रणाली',
+        bannerTitle: 'समूह बचत तथा ऋण संघ',
+        bannerDesc: 'मासिक बचत र ऋण ब्याज सजिलै व्यवस्थापन गर्नुहोस्।',
+        viewMembersBtn: '👥 सदस्य सूची हेर्नुहोस्',
+        addMemberQuick: 'नयाँ सदस्य थप्नुहोस्',
+        dashboardQuick: 'मौज्दात सारांश',
+        backMenu: '⬅️ मुख्य पृष्ठमा फर्कनुहोस्',
+        addNewBtn: '➕ नयाँ थप्नुहोस्',
+        memberCount: (n) => `सदस्य सूची (${n})`,
+        searchPlaceholder: 'सदस्यको नाम खोज्नुहोस्...',
+        editMember: '✍️ सम्पादन',
+        viewSlip: '📄 विवरण',
+        delete: '🗑️ हटाउनुहोस्',
+        modalTitle: 'सदस्य विवरण सम्पादन',
+        labelName: 'सदस्यको नाम',
+        labelSavings: 'मासिक बचत साँवा',
+        labelInterestShare: 'प्राप्त ब्याज हिस्सा',
+        labelLoan: 'ऋण साँवा रकम',
+        labelInterest: 'तिर्नुपर्ने मासिक ब्याज (स्वतः)',
+        cancelBtn: 'रद्द गर्नुहोस्',
+        saveBtn: 'सुरक्षित गर्नुहोस्',
+        dashTitle: '📈 मौज्दात सारांश',
+        dashSec1: '१. कुल कोष र ब्याज आम्दानी',
+        dashSec2: '२. कुल ऋण (साँवा)',
+        dashSec3: 'कुल खुद मौज्दात',
+        dashFooter: 'यो प्रतिवेदन प्रणालीद्वारा स्वतः तयार पारिएको हो।',
+        closeBtn: 'बन्द गर्नुहोस्',
+        sharePdfBtn: '🚀 PDF पठाउनुहोस्',
+        stmtSubTitle: 'मासिक खाता विवरण (Monthly Statement)',
+        slipTeamHeader: 'समूह बचत तथा ऋण संघ',
+        slipSec1: '१. बचत र प्राप्त ब्याज हिस्सा',
+        sSavingsLbl: 'कुल जम्मा बचत साँवा',
+        sIntShareLbl: 'कुल प्राप्त ब्याज हिस्सा',
+        sTotSavLbl: 'कुल प्राप्त हुने रकम',
+        slipSec2: '२. ऋण मौज्दात विवरण',
+        sLoanLbl: 'लिइएको ऋण साँवा',
+        sIntLbl: 'मासिक तिर्नुपर्ने ब्याज',
+        sTotLoanLbl: 'कुल ऋण रकम',
+        slipSec3: '३. खुद हिसाब मिलान (Net Calculation)',
+        calcPlusLbl: '(+) कुल बचत + प्राप्त ब्याज',
+        calcMinusLbl: '(-) घटाउ - ऋण साँवा + ब्याज',
+        calcFinalLbl: 'अन्तिम प्राप्त हुने खुद मौज्दात',
+        calcFinalPayableLbl: 'अन्तिम तिर्नुपर्ने बाँकी रकम',
+        settingsTitle: '⚙️ समूह र लगइन सेटिङ',
+        setTeamName: 'समूह / संस्थाको नाम',
+        setUsername: 'नयाँ प्रयोगकर्ता नाम',
+        setPassword: 'नयाँ पासवर्ड',
+        toastSaved: '✅ विवरण सफलतापूर्वक सुरक्षित भयो',
+        toastLoginOk: 'सफलतापूर्वक लगइन भयो',
+        toastLoginErr: 'प्रयोगकर्ता नाम वा पासवर्ड मिलेन।',
+        toastWrongUser: '⚠️ प्रयोगकर्ता नाम मिलेन। कृपया पुनः जाँच्नुहोस्।',
+        toastWrongPass: '⚠️ पासवर्ड मिलेन। कृपया पुनः जाँच्नुहोस्।',
+        toastWrongBoth: '⚠️ प्रयोगकर्ता नाम र पासवर्ड दुवै मिलेनन्।',
+        toastDeleted: '🗑️ सदस्य सफलतापूर्वक हटाइयो',
+        memberNotFound: 'कुनै सदस्य फेला परेन',
+        monthlyTitle: '💰 मासिक बचत र ब्याज आम्दानी प्रविष्टि',
+        monthlySub: 'सबै सदस्यहरूलाई स्वतः बराबर बाँडफाँड गरिनेछ',
+        labelMonth: 'महिनाको नाम (उदाहरण: कार्तिक)',
+        labelAddSavings: 'यस महिना प्राप्त बचत',
+        labelAddInterest: 'यस महिना प्राप्त ब्याज',
+        mInfo1: '💡 स्वतः गणना निर्देशिका:',
+        mInfo2: '• (बचत + ब्याज) कुल कोष सारांशमा जोडिनेछ।',
+        mInfo3: '• सबै सदस्यहरूलाई बचत र ब्याज बराबर बाँडिनेछ।',
+        mSubmitBtn: 'थप्नुहोस् र बाँड्नुहोस्',
+        historyTitle: '📜 मासिक प्रविष्टि इतिहास',
+        activityLogTitle: '📝 गतिविधि लग',
+        noHistory: 'अहिलेसम्म कुनै मासिक रेकर्ड छैन',
+        noActivityLog: 'कुनै गतिविधि लग छैन',
+        noMembersErr: 'कम्तीमा १ सदस्य आवश्यक छ।',
+        toastHistoryDeleted: '🗑️ मासिक रेकर्ड हटाइयो र हिसाब मिलाइयो',
+        recInterestTitle: 'यस महिना प्राप्त हुने ब्याज सूची',
+        recInterestSub: '२% र ५% ब्याज दर विवरण हेर्नुहोस्',
+        riTotalLabel: 'यस महिना प्राप्त हुने कुल ब्याज',
+        riRuleNote: '(बचत + ब्याज) सम्म २% र बढी ऋणमा ५% ब्याज लाग्नेछ',
+        riListTitle: '👥 प्रत्येक सदस्यले तिर्नुपर्ने ब्याज',
+        riNoBorrowers: 'हाल ब्याज तिर्नुपर्ने सदस्य छैनन्',
+        riRate2Label: 'सामान्य ब्याज',
+        riRate5Label: 'अतिरिक्त ऋण',
+        autoInterestHint: '💡 (बचत + ब्याज) सम्म २% र अतिरिक्त ऋणमा ५% स्वतः गणना हुन्छ।',
+        borrowersTitle: 'ऋण लिने सदस्यहरूको सूची',
+        borrowersSub: 'ऋण साँवा, तिर्नुपर्ने ब्याज र कुल रकम हेर्नुहोस्',
+        blCountLabel: 'कुल ऋणी सदस्य',
+        blPrincipalLabel: 'कुल ऋण साँवा',
+        blInterestLabel: 'कुल तिर्नुपर्ने ब्याज',
+        blGrandLabel: 'कुल साँवा + ब्याज',
+        blListHeader: '👥 व्यक्तिगत ऋण र ब्याज विवरण',
+        blNoData: 'हाल सक्रिय ऋणी सदस्य छैनन्',
+        unitPerson: 'जना',
+        shortPrincipal: 'साँवा',
+        shortInterest: 'ब्याज',
+        shortSavings: 'बचत',
+        shortTotal: 'जम्मा',
+        riSavingsEquityLbl: 'बचत + ब्याज',
+        riLoanPrincipalLbl: 'ऋण साँवा',
+        thNo: 'क्र.सं.',
+        pdfCreating: 'PDF फाइल बन्दैछ...',
+        pdfSharedOk: 'सफलतापूर्वक पठाइयो',
+        pdfDownloadedOk: 'PDF डाउनलोड भयो',
+        pdfError: 'PDF बनाउँदा त्रुटि भयो',
+        backupExportOk: '✅ ब्याकअप फाइल सुरक्षित भयो',
+        backupInvalid: '❌ ब्याकअप फाइल ढाँचा मिलेन',
+        backupImportOk: (n) => `✅ ब्याकअप डाटा (${n} सदस्य) पुनःस्थापना भयो`,
+        backupReadErr: '❌ ब्याकअप फाइल पढ्न त्रुटि भयो',
+        namePlaceholder: 'सदस्यको नाम लेख्नुहोस्',
+        monthPlaceholder: 'उदाहरण: कार्तिक (Oct)',
+        backupSectionTitle: '💾 डाटा ब्याकअप र पुनःस्थापना',
+        backupExportBtn: '📤 ब्याकअप सुरक्षित गर्नुहोस्',
+        backupRestoreBtn: '📥 ब्याकअप पुनःस्थापना गर्नुहोस्',
+        delConfirmTitle: 'हटाउन पुष्टि गर्नुहोस्',
+        delConfirmMemberMsg: (name) => `के तपाईं साँच्चै "${name}" को विवरण हटाउन चाहनुहुन्छ?`,
+        delConfirmHistoryMsg: (month) => `के तपाईं "${month}" को मासिक रेकर्ड हटाउन चाहनुहुन्छ?`,
+        delCancelBtn: 'रद्द गर्नुहोस्',
+        delProceedBtn: 'हटाउनुहोस्'
+      },
+      bn: {
+        currency: 'BDT',
+        loginTitle: 'সিস্টেম লগইন',
+        loginSubtitle: 'ইউজারনেম এবং পাসওয়ার্ড দিন',
+        userLabel: 'ইউজারনেম',
+        passLabel: 'পাসওয়ার্ড',
+        loginBtn: 'লগইন করুন',
+        headerSubtitle: 'দলগত সঞ্চয় ও ঋণ ব্যবস্থা',
+        bannerTitle: 'দলগত সঞ্চয় ও ঋণ সমিতি',
+        bannerDesc: 'মাসিক সঞ্চয় এবং ঋণের সুদ সহজে পরিচালনা করুন।',
+        viewMembersBtn: '👥 সদস্য তালিকা দেখুন',
+        addMemberQuick: 'নতুন সদস্য যোগ করুন',
+        dashboardQuick: 'ব্যালেন্স সারসংক্ষেপ',
+        backMenu: '⬅️ মূল পাতায় ফিরুন',
+        addNewBtn: '➕ নতুন যোগ করুন',
+        memberCount: (n) => `সদস্য তালিকা (${n} জন)`,
+        searchPlaceholder: 'সদস্যের নাম খুঁজুন...',
+        editMember: '✍️ সম্পাদনা',
+        viewSlip: '📄 বিবরণী',
+        delete: '🗑️ মুছুন',
+        modalTitle: 'সদস্যের তথ্য সম্পাদনা',
+        labelName: 'সদস্যের নাম',
+        labelSavings: 'মাসিক সঞ্চয় আসল',
+        labelInterestShare: 'প্রাপ্ত সুদের অংশ',
+        labelLoan: 'ঋণের আসল টাকা',
+        labelInterest: 'প্রদেয় মাসিক সুদ (স্বয়ংক্রিয়)',
+        cancelBtn: 'বাতিল',
+        saveBtn: 'সংরক্ষণ করুন',
+        dashTitle: '📈 ব্যালেন্স সারসংক্ষেপ',
+        dashSec1: '১. মোট তহবিল ও সুদ আয়',
+        dashSec2: '২. মোট ঋণ (আসল)',
+        dashSec3: 'মোট নিট ব্যালেন্স',
+        dashFooter: 'এই প্রতিবেদনটি সিস্টেম দ্বারা স্বয়ংক্রিয়ভাবে তৈরি করা হয়েছে।',
+        closeBtn: 'বন্ধ করুন',
+        sharePdfBtn: '🚀 PDF পাঠান',
+        stmtSubTitle: 'মাসিক হিসাব বিবরণী (Monthly Statement)',
+        slipTeamHeader: 'দলগত সঞ্চয় ও ঋণ সমিতি',
+        slipSec1: '১. সঞ্চয় এবং প্রাপ্ত সুদের অংশ',
+        sSavingsLbl: 'মোট জমাকৃত সঞ্চয় আসল',
+        sIntShareLbl: 'মোট প্রাপ্ত সুদের অংশ',
+        sTotSavLbl: 'মোট প্রাপ্য টাকা',
+        slipSec2: '২. ঋণের ব্যালেন্স বিবরণী',
+        sLoanLbl: 'গৃহীত ঋণের আসল',
+        sIntLbl: 'মাসিক প্রদেয় সুদ',
+        sTotLoanLbl: 'মোট ঋণ',
+        slipSec3: '৩. চূড়ান্ত নিট হিসাব (Net Calculation)',
+        calcPlusLbl: '(+) মোট সঞ্চয় + প্রাপ্ত সুদ',
+        calcMinusLbl: '(-) বিয়োগ - ঋণের আসল + সুদ',
+        calcFinalLbl: 'চূড়ান্ত প্রাপ্য নিট ব্যালেন্স',
+        calcFinalPayableLbl: 'চূড়ান্ত পরিশোধযোগ্য বকেয়া',
+        settingsTitle: '⚙️ দল ও লগইন সেটিংস',
+        setTeamName: 'দল / প্রতিষ্ঠানের নাম',
+        setUsername: 'নতুন ইউজারনেম',
+        setPassword: 'নতুন পাসওয়ার্ড',
+        toastSaved: '✅ তথ্য সফলভাবে সংরক্ষিত হয়েছে',
+        toastLoginOk: 'সফলভাবে লগইন হয়েছে',
+        toastLoginErr: 'ইউজারনেম বা পাসওয়ার্ড ভুল হয়েছে।',
+        toastWrongUser: '⚠️ ইউজারনেম ভুল হয়েছে। অনুগ্রহ করে আবার যাচাই করুন।',
+        toastWrongPass: '⚠️ পাসওয়ার্ড ভুল হয়েছে। অনুগ্রহ করে আবার যাচাই করুন।',
+        toastWrongBoth: '⚠️ ইউজারনেম এবং পাসওয়ার্ড দুটোই ভুল হয়েছে।',
+        toastDeleted: '🗑️ সদস্য সফলভাবে মুছে ফেলা হয়েছে',
+        memberNotFound: 'কোনো সদস্য পাওয়া যায়নি',
+        monthlyTitle: '💰 মাসিক সঞ্চয় ও সুদ আয় যুক্ত করুন',
+        monthlySub: 'সকল সদস্যের মধ্যে স্বয়ংক্রিয়ভাবে সমানভাবে ভাগ হবে',
+        labelMonth: 'মাসের নাম (যেমন: অক্টোবর)',
+        labelAddSavings: 'এই মাসে প্রাপ্ত সঞ্চয়',
+        labelAddInterest: 'এই মাসে প্রাপ্ত সুদ',
+        mInfo1: '💡 স্বয়ংক্রিয় হিসাব নির্দেশিকা:',
+        mInfo2: '• (সঞ্চয় + সুদ) মোট তহবিল সারসংক্ষেপে যোগ হবে।',
+        mInfo3: '• সকল সদস্যের মধ্যে সঞ্চয় ও সুদ সমানভাবে বণ্টন হবে।',
+        mSubmitBtn: 'যুক্ত ও বণ্টন করুন',
+        historyTitle: '📜 মাসিক জমার ইতিহাস',
+        activityLogTitle: '📝 কার্যকলাপ লগ',
+        noHistory: 'এখনো কোনো মাসিক রেকর্ড যুক্ত হয়নি',
+        noActivityLog: 'কোনো কার্যকলাপ লগ নেই',
+        noMembersErr: 'কমপক্ষে ১ জন সদস্য থাকা প্রয়োজন।',
+        toastHistoryDeleted: '🗑️ মাসিক রেকর্ড মুছে ফেলা হয়েছে এবং হিসাব সমন্বয় করা হয়েছে',
+        recInterestTitle: 'এই মাসে প্রাপ্য সুদের তালিকা',
+        recInterestSub: '২% এবং ৫% সুদের হারের বিবরণ দেখুন',
+        riTotalLabel: 'এই মাসে প্রাপ্য মোট সুদ',
+        riRuleNote: '(সঞ্চয় + সুদ) পর্যন্ত ২% এবং অতিরিক্ত ঋণের ওপর ৫%',
+        riListTitle: '👥 প্রত্যেক সদস্যের প্রদেয় সুদ',
+        riNoBorrowers: 'বর্তমানে সুদ প্রদানকারী কোনো সদস্য নেই',
+        riRate2Label: 'সাধারণ সুদ',
+        riRate5Label: 'অতিরিক্ত ঋণ',
+        autoInterestHint: '💡 (সঞ্চয় + সুদ) পর্যন্ত ২% এবং অতিরিক্ত ঋণে ৫% স্বয়ংক্রিয়ভাবে হিসাব হয়।',
+        borrowersTitle: 'ঋণগ্রহীতাদের তালিকা',
+        borrowersSub: 'ঋণের আসল, প্রদেয় সুদ ও সর্বমোট দেখুন',
+        blCountLabel: 'মোট ঋণগ্রহীতা',
+        blPrincipalLabel: 'মোট ঋণের আসল',
+        blInterestLabel: 'মোট প্রদেয় সুদ',
+        blGrandLabel: 'মোট আসল + সুদ',
+        blListHeader: '👥 ব্যক্তিগত ঋণ ও সুদের বিবরণ',
+        blNoData: 'বর্তমানে কোনো সক্রিয় ঋণগ্রহীতা নেই',
+        unitPerson: 'জন',
+        shortPrincipal: 'আসল',
+        shortInterest: 'সুদ',
+        shortSavings: 'সঞ্চয়',
+        shortTotal: 'মোট',
+        riSavingsEquityLbl: 'সঞ্চয় + সুদ',
+        riLoanPrincipalLbl: 'ঋণের আসল',
+        thNo: 'ক্রমিক',
+        pdfCreating: 'PDF ফাইল তৈরি হচ্ছে...',
+        pdfSharedOk: 'সফলভাবে পাঠানো হয়েছে',
+        pdfDownloadedOk: 'PDF ডাউনলোড সম্পন্ন হয়েছে',
+        pdfError: 'PDF তৈরিতে ত্রুটি হয়েছে',
+        backupExportOk: '✅ ব্যাকআপ ফাইল সংরক্ষিত হয়েছে',
+        backupInvalid: '❌ ব্যাকআপ ফাইলের ফরম্যাট সঠিক নয়',
+        backupImportOk: (n) => `✅ ব্যাকআপ তথ্য (${n} জন সদস্য) পুনরুদ্ধার হয়েছে`,
+        backupReadErr: '❌ ব্যাকআপ ফাইল পড়তে ত্রুটি হয়েছে',
+        namePlaceholder: 'সদস্যের নাম লিখুন',
+        monthPlaceholder: 'যেমন: অক্টোবর (Oct)',
+        backupSectionTitle: '💾 ডাটা ব্যাকআপ ও পুনরুদ্ধার',
+        backupExportBtn: '📤 ব্যাকআপ সংরক্ষণ করুন',
+        backupRestoreBtn: '📥 ব্যাকআপ পুনরুদ্ধার করুন',
+        delConfirmTitle: 'মুছে ফেলা নিশ্চিত করুন',
+        delConfirmMemberMsg: (name) => `আপনি কি নিশ্চিতভাবে "${name}"-এর তথ্য মুছে ফেলতে চান?`,
+        delConfirmHistoryMsg: (month) => `"${month}"-এর মাসিক রেকর্ড মুছে ফেলে হিসাব সমন্বয় করতে চান?`,
+        delCancelBtn: 'বাতিল',
+        delProceedBtn: 'মুছে ফেলুন'
+      },
+      th: {
+        currency: 'THB',
+        loginTitle: 'เข้าสู่ระบบ',
+        loginSubtitle: 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน',
+        userLabel: 'ชื่อผู้ใช้',
+        passLabel: 'รหัสผ่าน',
+        loginBtn: 'เข้าสู่ระบบ',
+        headerSubtitle: 'ระบบเงินออมและสินเชื่อกลุ่ม',
+        bannerTitle: 'สมาคมเงินออมและสินเชื่อกลุ่ม',
+        bannerDesc: 'จัดการเงินออมรายเดือนและดอกเบี้ยเงินกู้ได้อย่างง่ายดาย',
+        viewMembersBtn: '👥 ดูรายชื่อสมาชิก',
+        addMemberQuick: 'เพิ่มสมาชิกใหม่',
+        dashboardQuick: 'สรุปยอดคงเหลือ',
+        backMenu: '⬅️ กลับหน้าหลัก',
+        addNewBtn: '➕ เพิ่มใหม่',
+        memberCount: (n) => `รายชื่อสมาชิก (${n} คน)`,
+        searchPlaceholder: 'ค้นหาชื่อสมาชิก...',
+        editMember: '✍️ แก้ไข',
+        viewSlip: '📄 ใบแจ้งยอด',
+        delete: '🗑️ ลบ',
+        modalTitle: 'แก้ไขข้อมูลสมาชิก',
+        labelName: 'ชื่อสมาชิก',
+        labelSavings: 'เงินออมต้นงวดรายเดือน',
+        labelInterestShare: 'ส่วนแบ่งดอกเบี้ยที่ได้รับ',
+        labelLoan: 'เงินต้นที่กู้ยืม',
+        labelInterest: 'ดอกเบี้ยรายเดือนที่ต้องชำระ (อัตโนมัติ)',
+        cancelBtn: 'ยกเลิก',
+        saveBtn: 'บันทึก',
+        dashTitle: '📈 สรุปยอดคงเหลือ',
+        dashSec1: '๑. เงินกองทุนรวมและดอกเบี้ยรับ',
+        dashSec2: '๒. ยอดเงินกู้รวม (เงินต้น)',
+        dashSec3: 'ยอดคงเหลือสุทธิรวม',
+        dashFooter: 'รายงานนี้คำนวณโดยระบบอัตโนมัติ',
+        closeBtn: 'ปิด',
+        sharePdfBtn: '🚀 ส่ง PDF',
+        stmtSubTitle: 'ใบแจ้งยอดบัญชีรายเดือน (Monthly Statement)',
+        slipTeamHeader: 'สมาคมเงินออมและสินเชื่อกลุ่ม',
+        slipSec1: '๑. เงินออมและส่วนแบ่งดอกเบี้ย',
+        sSavingsLbl: 'เงินออมสะสมรวม',
+        sIntShareLbl: 'ส่วนแบ่งดอกเบี้ยที่ได้รับรวม',
+        sTotSavLbl: 'ยอดเงินที่จะได้รับรวม',
+        slipSec2: '๒. ยอดคงเหลือเงินกู้',
+        sLoanLbl: 'เงินต้นที่กู้ยืม',
+        sIntLbl: 'ดอกเบี้ยรายเดือนที่ต้องชำระ',
+        sTotLoanLbl: 'ยอดเงินกู้รวม',
+        slipSec3: '๓. สรุปยอดสุทธิ (Net Calculation)',
+        calcPlusLbl: '(+) เงินออมรวม + ดอกเบี้ยรับ',
+        calcMinusLbl: '(-) หัก - เงินต้นกู้ยืม + ดอกเบี้ย',
+        calcFinalLbl: 'ยอดคงเหลือสุทธิที่จะได้รับ',
+        calcFinalPayableLbl: 'ยอดคงเหลือสุทธิที่ต้องชำระ',
+        settingsTitle: '⚙️ ตั้งค่ากลุ่มและเข้าสู่ระบบ',
+        setTeamName: 'ชื่อกลุ่ม / องค์กร',
+        setUsername: 'ชื่อผู้ใช้ใหม่',
+        setPassword: 'รหัสผ่านใหม่',
+        toastSaved: '✅ บันทึกข้อมูลเรียบร้อยแล้ว',
+        toastLoginOk: 'เข้าสู่ระบบสำเร็จ',
+        toastLoginErr: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
+        toastWrongUser: '⚠️ ชื่อผู้ใช้ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง',
+        toastWrongPass: '⚠️ รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง',
+        toastWrongBoth: '⚠️ ชื่อผู้ใช้และรหัสผ่านไม่ถูกต้องทั้งคู่',
+        toastDeleted: '🗑️ ลบสมาชิกเรียบร้อยแล้ว',
+        memberNotFound: 'ไม่พบข้อมูลสมาชิก',
+        monthlyTitle: '💰 บันทึกเงินออมและดอกเบี้ยรายเดือน',
+        monthlySub: 'ระบบจะแบ่งเฉลี่ยให้สมาชิกทุกคนอย่างเท่าเทียม',
+        labelMonth: 'ชื่อเดือน (เช่น ตุลาคม)',
+        labelAddSavings: 'เงินออมที่ได้รับเดือนนี้',
+        labelAddInterest: 'ดอกเบี้ยที่ได้รับเดือนนี้',
+        mInfo1: '💡 วิธีการคำนวณอัตโนมัติ:',
+        mInfo2: '• (เงินออม + ดอกเบี้ย) จะถูกบวกเพิ่มในสรุปยอดกองทุน',
+        mInfo3: '• แบ่งเงินออมและดอกเบี้ยให้สมาชิกทุกคนเท่าๆ กัน',
+        mSubmitBtn: 'บันทึกและแบ่งยอด',
+        historyTitle: '📜 ประวัติการบันทึกรายเดือน',
+        activityLogTitle: '📝 บันทึกการทำงาน',
+        noHistory: 'ยังไม่มีประวัติการบันทึกรายเดือน',
+        noActivityLog: 'ยังไม่มีบันทึกการทำงาน',
+        noMembersErr: 'ต้องมีสมาชิกอย่างน้อย 1 คน',
+        toastHistoryDeleted: '🗑️ ลบรายการรายเดือนและปรับปรุงยอดเรียบร้อยแล้ว',
+        recInterestTitle: 'รายการดอกเบี้ยที่จะได้รับเดือนนี้',
+        recInterestSub: 'ดูรายละเอียดดอกเบี้ยอัตรา 2% และ 5%',
+        riTotalLabel: 'ดอกเบี้ยรวมที่จะได้รับเดือนนี้',
+        riRuleNote: 'คิดดอกเบี้ย 2% ไม่เกิน (เงินออม+ดอกเบี้ย) และ 5% ส่วนที่เกิน',
+        riListTitle: '👥 ดอกเบี้ยที่ต้องชำระรายบุคคล',
+        riNoBorrowers: 'ไม่มีสมาชิกที่ต้องชำระดอกเบี้ยในขณะนี้',
+        riRate2Label: 'ดอกเบี้ยปกติ',
+        riRate5Label: 'เงินกู้ส่วนเกิน',
+        autoInterestHint: '💡 คำนวณอัตโนมัติ 2% ไม่เกินยอดออม และ 5% สำหรับส่วนที่เกิน',
+        borrowersTitle: 'รายชื่อผู้กู้ยืมเงิน',
+        borrowersSub: 'ดูเงินต้น ดอกเบี้ยที่ต้องชำระ และยอดรวม',
+        blCountLabel: 'ผู้กู้ทั้งหมด',
+        blPrincipalLabel: 'เงินต้นกู้ยืมรวม',
+        blInterestLabel: 'ดอกเบี้ยที่ต้องชำระรวม',
+        blGrandLabel: 'รวมเงินต้น + ดอกเบี้ย',
+        blListHeader: '👥 รายละเอียดผู้กู้รายบุคคล',
+        blNoData: 'ไม่มีผู้กู้ยืมในขณะนี้',
+        unitPerson: 'คน',
+        shortPrincipal: 'เงินต้น',
+        shortInterest: 'ดอกเบี้ย',
+        shortSavings: 'เงินออม',
+        shortTotal: 'รวม',
+        riSavingsEquityLbl: 'เงินออม + ดอกเบี้ย',
+        riLoanPrincipalLbl: 'เงินต้นกู้ยืม',
+        thNo: 'ลำดับ',
+        pdfCreating: 'กำลังสร้างไฟล์ PDF...',
+        pdfSharedOk: 'ส่งไฟล์เรียบร้อยแล้ว',
+        pdfDownloadedOk: 'ดาวน์โหลดไฟล์ PDF เรียบร้อยแล้ว',
+        pdfError: 'เกิดข้อผิดพลาดในการสร้างไฟล์ PDF',
+        backupExportOk: '✅ สำรองข้อมูลเรียบร้อยแล้ว',
+        backupInvalid: '❌ รูปแบบไฟล์สำรองข้อมูลไม่ถูกต้อง',
+        backupImportOk: (n) => `✅ กู้คืนข้อมูล (${n} สมาชิก) เรียบร้อยแล้ว`,
+        backupReadErr: '❌ เกิดข้อผิดพลาดในการอ่านไฟล์สำรองข้อมูล',
+        namePlaceholder: 'กรอกชื่อสมาชิก',
+        monthPlaceholder: 'เช่น ตุลาคม (Oct)',
+        backupSectionTitle: '💾 สำรองข้อมูลและกู้คืนข้อมูล',
+        backupExportBtn: '📤 บันทึกไฟล์สำรองข้อมูล',
+        backupRestoreBtn: '📥 กู้คืนไฟล์สำรองข้อมูล',
+        delConfirmTitle: 'ยืนยันการลบข้อมูล',
+        delConfirmMemberMsg: (name) => `คุณแน่ใจหรือไม่ว่าต้องการลบข้อมูลของ "${name}"?`,
+        delConfirmHistoryMsg: (month) => `ลบรายการรายเดือน "${month}" และปรับปรุงยอดเงินคืนหรือไม่?`,
+        delCancelBtn: 'ยกเลิก',
+        delProceedBtn: 'ลบข้อมูล'
+      }
+    };
+
+    function translateUI() {
+      const t = translations[currentLang] || translations.my;
+      document.getElementById('t_loginTitle').innerText = t.loginTitle;
+      document.getElementById('t_loginSubtitle').innerText = t.loginSubtitle;
+      document.getElementById('t_userLabel').innerText = t.userLabel;
+      document.getElementById('t_passLabel').innerText = t.passLabel;
+      document.getElementById('t_loginBtn').querySelector('span').innerText = t.loginBtn;
+      document.getElementById('t_headerSubtitle').innerText = t.headerSubtitle;
+      document.getElementById('appHeaderTitle').innerText = savedTeamName;
+      document.getElementById('t_bannerTitle').innerText = savedTeamName;
+      document.getElementById('t_bannerDesc').innerText = t.bannerDesc;
+      document.getElementById('t_viewMembersBtn').innerText = t.viewMembersBtn;
+      document.getElementById('t_addMemberQuick').innerText = t.addMemberQuick;
+      document.getElementById('t_dashboardQuick').innerText = t.dashboardQuick;
+      document.getElementById('t_backMenu').innerText = t.backMenu;
+      document.getElementById('t_addNewBtn').innerText = t.addNewBtn;
+      document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+      document.getElementById('t_modalTitle').innerText = t.modalTitle;
+      document.getElementById('t_labelName').innerText = t.labelName;
+      document.getElementById('mName').placeholder = t.namePlaceholder;
+      document.getElementById('t_labelSavings').innerText = t.labelSavings;
+      document.getElementById('t_labelInterestShare').innerText = t.labelInterestShare;
+      document.getElementById('t_labelLoan').innerText = t.labelLoan;
+      document.getElementById('t_labelInterest').innerText = t.labelInterest;
+      document.getElementById('t_cancelBtn').innerText = t.cancelBtn;
+      document.getElementById('t_saveBtn').innerText = t.saveBtn;
+      document.getElementById('t_dashTitle').innerText = t.dashTitle;
+      document.getElementById('t_dashSec1').innerText = t.dashSec1;
+      document.getElementById('t_dashSec2').innerText = t.dashSec2;
+      document.getElementById('t_dashSec3').innerText = t.dashSec3;
+      document.getElementById('t_dashFooter').innerText = t.dashFooter;
+      document.getElementById('t_closeBtn').innerText = t.closeBtn;
+      document.getElementById('t_sharePdfBtn').innerText = t.sharePdfBtn;
+      document.getElementById('t_stmtSubTitle').innerText = t.stmtSubTitle;
+      document.getElementById('t_slipTeamHeader').innerText = savedTeamName;
+      document.getElementById('t_slipSec1').innerText = t.slipSec1;
+      document.getElementById('t_sSavingsLbl').innerText = t.sSavingsLbl;
+      document.getElementById('t_sIntShareLbl').innerText = t.sIntShareLbl;
+      document.getElementById('t_sTotSavLbl').innerText = t.sTotSavLbl;
+      document.getElementById('t_slipSec2').innerText = t.slipSec2;
+      document.getElementById('t_sLoanLbl').innerText = t.sLoanLbl;
+      document.getElementById('t_sIntLbl').innerText = t.sIntLbl;
+      document.getElementById('t_sTotLoanLbl').innerText = t.sTotLoanLbl;
+      document.getElementById('t_slipSec3').innerText = t.slipSec3;
+      document.getElementById('t_calcPlusLbl').innerText = t.calcPlusLbl;
+      document.getElementById('t_calcMinusLbl').innerText = t.calcMinusLbl;
+      document.getElementById('t_calcFinalLbl').innerText = t.calcFinalLbl;
+      const stmtClose = document.getElementById('t_stmtCloseBtn');
+      const stmtShare = document.getElementById('t_stmtSharePdfBtn');
+      if (stmtClose) stmtClose.innerText = t.closeBtn;
+      if (stmtShare) stmtShare.innerText = t.sharePdfBtn;
+
+      document.getElementById('t_settingsTitle').innerText = t.settingsTitle;
+      document.getElementById('t_setTeamName').innerText = t.setTeamName;
+      document.getElementById('t_setUsername').innerText = t.setUsername;
+      document.getElementById('t_setPassword').innerText = t.setPassword;
+      const setCancel = document.getElementById('t_setCancelBtn');
+      const setSave = document.getElementById('t_setSaveBtn');
+      if (setCancel) setCancel.innerText = t.cancelBtn;
+      if (setSave) setSave.innerText = t.saveBtn;
+      const uIn = document.getElementById('newUsername');
+      const pIn = document.getElementById('newPassword');
+      if (uIn) uIn.placeholder = t.setUsername;
+      if (pIn) pIn.placeholder = t.setPassword;
+
+      document.getElementById('t_monthlyEntryTitle').innerText = t.monthlyTitle;
+      document.getElementById('t_monthlyEntrySub').innerText = t.monthlySub;
+      document.getElementById('t_mModalTitle').innerText = t.monthlyTitle;
+      document.getElementById('t_mLabelMonth').innerText = t.labelMonth;
+      document.getElementById('mMonthName').placeholder = t.monthPlaceholder;
+      document.getElementById('t_mLabelSavings').innerText = t.labelAddSavings;
+      document.getElementById('t_mLabelInterest').innerText = t.labelAddInterest;
+      document.getElementById('t_mInfo1').innerText = t.mInfo1;
+      document.getElementById('t_mInfo2').innerText = t.mInfo2;
+      document.getElementById('t_mInfo3').innerText = t.mInfo3;
+      document.getElementById('t_mCancelBtn').innerText = t.cancelBtn;
+      document.getElementById('t_mSaveBtn').innerText = t.mSubmitBtn;
+      document.getElementById('t_mHistoryTitle').innerText = t.historyTitle;
+      const logTitle = document.getElementById('t_activityLogTitle');
+      if (logTitle) logTitle.innerText = t.activityLogTitle;
+
+      document.getElementById('t_recInterestTitle').innerText = t.recInterestTitle;
+      document.getElementById('t_recInterestSub').innerText = t.recInterestSub;
+      document.getElementById('t_riModalTitle').innerText = '📊 ' + t.recInterestTitle;
+      document.getElementById('t_riTotalLabel').innerText = t.riTotalLabel;
+      document.getElementById('t_riRuleNote').innerText = t.riRuleNote;
+      document.getElementById('t_riListTitle').innerText = t.riListTitle;
+      document.getElementById('t_riCloseBtn').innerText = t.closeBtn;
+      document.getElementById('t_autoInterestHint').innerText = t.autoInterestHint;
+
+      document.getElementById('t_borrowersTitle').innerText = t.borrowersTitle;
+      document.getElementById('t_borrowersSub').innerText = t.borrowersSub;
+      document.getElementById('t_blModalTitle').innerText = '💳 ' + t.borrowersTitle;
+      document.getElementById('t_blCountLabel').innerText = t.blCountLabel;
+      document.getElementById('t_blPrincipalLabel').innerText = t.blPrincipalLabel;
+      document.getElementById('t_blInterestLabel').innerText = t.blInterestLabel;
+      document.getElementById('t_blGrandLabel').innerText = t.blGrandLabel;
+      document.getElementById('t_blListHeader').innerText = t.blListHeader;
+      document.getElementById('t_blCloseBtn').innerText = t.closeBtn;
+      const blShareBtn = document.getElementById('t_blSharePdfBtn');
+      if (blShareBtn) blShareBtn.innerText = t.sharePdfBtn;
+
+      const bSec = document.getElementById('t_backupSectionTitle');
+      const bExp = document.getElementById('t_backupExportBtn');
+      const bRes = document.getElementById('t_backupRestoreBtn');
+      if (bSec) bSec.innerText = t.backupSectionTitle;
+      if (bExp) bExp.innerText = t.backupExportBtn;
+      if (bRes) bRes.innerText = t.backupRestoreBtn;
+
+      const delTitle = document.getElementById('t_delConfirmTitle');
+      const delCancel = document.getElementById('t_delCancelBtn');
+      const delProceed = document.getElementById('t_delProceedBtn');
+      if (delTitle) delTitle.innerText = t.delConfirmTitle;
+      if (delCancel) delCancel.innerText = t.delCancelBtn;
+      if (delProceed) delProceed.innerText = t.delProceedBtn;
+
+      // Translate PDF Templates
+      const pdfBlSub = document.getElementById('pdfBlSubtitle');
+      if (pdfBlSub) pdfBlSub.innerText = '💳 ' + t.borrowersTitle;
+      const pdfBlCL = document.getElementById('pdfBlCountLbl');
+      if (pdfBlCL) pdfBlCL.innerText = t.blCountLabel;
+      const pdfBlPL = document.getElementById('pdfBlPrincipalLbl');
+      if (pdfBlPL) pdfBlPL.innerText = t.blPrincipalLabel;
+      const pdfBlIL = document.getElementById('pdfBlInterestLbl');
+      if (pdfBlIL) pdfBlIL.innerText = t.blInterestLabel;
+      const pdfBlThNo = document.getElementById('pdfBlThNo');
+      if (pdfBlThNo) pdfBlThNo.innerText = t.thNo;
+      const pdfBlThName = document.getElementById('pdfBlThName');
+      if (pdfBlThName) pdfBlThName.innerText = t.labelName;
+      const pdfBlThP = document.getElementById('pdfBlThPrincipal');
+      if (pdfBlThP) pdfBlThP.innerText = t.sLoanLbl;
+      const pdfBlThI = document.getElementById('pdfBlThInterest');
+      if (pdfBlThI) pdfBlThI.innerText = t.sIntLbl;
+      const pdfBlThT = document.getElementById('pdfBlThTotal');
+      if (pdfBlThT) pdfBlThT.innerText = t.shortTotal;
+      const pdfBlFL = document.getElementById('pdfBlFootLbl');
+      if (pdfBlFL) pdfBlFL.innerText = t.blGrandLabel;
+      const pdfBlFN = document.getElementById('pdfBlFooterNote');
+      if (pdfBlFN) pdfBlFN.innerText = t.dashFooter;
+
+      const pdfDashSub = document.getElementById('pdfDashSubtitle');
+      if (pdfDashSub) pdfDashSub.innerText = t.headerSubtitle;
+      const pdfDashS1 = document.getElementById('pdfDashSec1Lbl');
+      if (pdfDashS1) pdfDashS1.innerText = t.dashSec1;
+      const pdfDashS2 = document.getElementById('pdfDashSec2Lbl');
+      if (pdfDashS2) pdfDashS2.innerText = t.dashSec2;
+      const pdfDashS3 = document.getElementById('pdfDashSec3Lbl');
+      if (pdfDashS3) pdfDashS3.innerText = t.dashSec3;
+      const pdfDashFN = document.getElementById('pdfDashFooterNote');
+      if (pdfDashFN) pdfDashFN.innerText = t.dashFooter;
+
+      const pdfStmtSub = document.getElementById('pdfStmtSubTitle');
+      if (pdfStmtSub) pdfStmtSub.innerText = t.stmtSubTitle;
+      const pdfStmtNL = document.getElementById('pdfStmtNameLbl');
+      if (pdfStmtNL) pdfStmtNL.innerText = t.labelName;
+      const pdfStmtS1 = document.getElementById('pdfStmtSec1');
+      if (pdfStmtS1) pdfStmtS1.innerText = t.slipSec1;
+      const pdfStmtSL = document.getElementById('pdfStmtSavingsLbl');
+      if (pdfStmtSL) pdfStmtSL.innerText = t.sSavingsLbl;
+      const pdfStmtISL = document.getElementById('pdfStmtIntShareLbl');
+      if (pdfStmtISL) pdfStmtISL.innerText = t.sIntShareLbl;
+      const pdfStmtTSL = document.getElementById('pdfStmtTotSavLbl');
+      if (pdfStmtTSL) pdfStmtTSL.innerText = t.sTotSavLbl;
+      const pdfStmtS2 = document.getElementById('pdfStmtSec2');
+      if (pdfStmtS2) pdfStmtS2.innerText = t.slipSec2;
+      const pdfStmtLL = document.getElementById('pdfStmtLoanLbl');
+      if (pdfStmtLL) pdfStmtLL.innerText = t.sLoanLbl;
+      const pdfStmtIL = document.getElementById('pdfStmtIntLbl');
+      if (pdfStmtIL) pdfStmtIL.innerText = t.sIntLbl;
+      const pdfStmtTLL = document.getElementById('pdfStmtTotLoanLbl');
+      if (pdfStmtTLL) pdfStmtTLL.innerText = t.sTotLoanLbl;
+      const pdfStmtS3 = document.getElementById('pdfStmtSec3');
+      if (pdfStmtS3) pdfStmtS3.innerText = t.slipSec3;
+      const pdfStmtCPL = document.getElementById('pdfStmtCalcPlusLbl');
+      if (pdfStmtCPL) pdfStmtCPL.innerText = t.calcPlusLbl;
+      const pdfStmtCML = document.getElementById('pdfStmtCalcMinusLbl');
+      if (pdfStmtCML) pdfStmtCML.innerText = t.calcMinusLbl;
+      const pdfStmtFN = document.getElementById('pdfStmtFooterNote');
+      if (pdfStmtFN) pdfStmtFN.innerText = t.dashFooter;
+
+      document.querySelectorAll('.currency-label').forEach(el => el.innerText = getCurrency());
+    }
+
+    function changeLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('app_lang', currentLang);
+      translateUI();
+      renderMembersList();
+      renderMonthlyHistory();
+      renderActivityLogs();
+    }
+
+    window.onload = function() {
+      generateAppIcon();
+
+      const langSel = document.getElementById('langSelector');
+      if(langSel) langSel.value = currentLang;
+
+      const headerTitle = document.getElementById('appHeaderTitle');
+      if(headerTitle) headerTitle.innerText = savedTeamName;
+      const loginBadge = document.getElementById('loginTeamBadge');
+      if(loginBadge) loginBadge.innerText = savedTeamName;
+      const nameInput = document.getElementById('newTeamName');
+      if(nameInput) nameInput.value = savedTeamName;
+      const userIn = document.getElementById('newUsername');
+      if(userIn) userIn.value = currentUsername;
+      const passIn = document.getElementById('newPassword');
+      if(passIn) passIn.value = currentPassword;
+
+      const stmtDate = document.getElementById('stmtDate');
+      if(stmtDate) stmtDate.innerText = new Date().toLocaleDateString();
+
+      translateUI();
+    };
+
+    function toggleLoginPasswordVisibility() {
+      const passInput = document.getElementById('loginPass');
+      const eyeIcon = document.getElementById('loginEyeIcon');
+      if (!passInput) return;
+      if (passInput.type === 'password') {
+        passInput.type = 'text';
+        if (eyeIcon) eyeIcon.innerText = '🙈';
+      } else {
+        passInput.type = 'password';
+        if (eyeIcon) eyeIcon.innerText = '👁️';
+      }
+    }
+
+    function showLoginError(messageText) {
+      const alertBox = document.getElementById('loginErrorAlert');
+      const alertText = document.getElementById('loginErrorText');
+      if (alertText) alertText.innerText = messageText;
+      if (alertBox) alertBox.style.display = 'flex';
+    }
+
+    function clearLoginError() {
+      const alertBox = document.getElementById('loginErrorAlert');
+      if (alertBox) alertBox.style.display = 'none';
+    }
+
+    function handleLogin(e) {
+      if (e) e.preventDefault();
+      const u = (document.getElementById('loginUser').value || '').trim().toLowerCase();
+      const p = (document.getElementById('loginPass').value || '').trim();
+      const t = translations[currentLang] || translations.my;
+
+      const isUserValid = u === currentUsername.toLowerCase();
+      const isPassValid = p === currentPassword;
+
+      if (isUserValid && isPassValid) {
+        clearLoginError();
+        document.getElementById('loginView').style.display = 'none';
+        document.getElementById('mainHeader').style.display = 'flex';
+        document.getElementById('menuView').style.display = 'block';
+        showToast(t.toastLoginOk);
+      } else {
+        let errMsg = t.toastLoginErr;
+        if (!isUserValid && !isPassValid) {
+          errMsg = t.toastWrongBoth;
+        } else if (!isUserValid) {
+          errMsg = t.toastWrongUser;
+        } else if (!isPassValid) {
+          errMsg = t.toastWrongPass;
+        }
+        showLoginError(errMsg);
+        showToast(errMsg);
+      }
+      return false;
+    }
+
+    function exportBackupJSON() {
+      const backupData = {
+        version: '1.2',
+        exportedAt: new Date().toISOString(),
+        teamName: savedTeamName,
+        currency: getCurrency(),
+        username: currentUsername,
+        password: currentPassword,
+        manualTotalSavings: manualTotalSavings,
+        members: members,
+        monthlyHistory: monthlyHistory,
+        activityLogs: activityLogs
+      };
+      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `စုကြေး_Backup_${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast((translations[currentLang] || translations.my).backupExportOk);
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const t = translations[currentLang] || translations.my;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data || !Array.isArray(data.members)) {
+            showToast(t.backupInvalid);
+            return;
+          }
+          members = data.members;
+          monthlyHistory = Array.isArray(data.monthlyHistory) ? data.monthlyHistory : [];
+          activityLogs = Array.isArray(data.activityLogs) ? data.activityLogs : [];
+          manualTotalSavings = parseFloat(data.manualTotalSavings) || 0;
+          if (data.teamName) savedTeamName = data.teamName;
+          if (data.username) currentUsername = data.username;
+          if (data.password) currentPassword = data.password;
+
+          localStorage.setItem('app_members', JSON.stringify(members));
+          localStorage.setItem('app_monthly_history', JSON.stringify(monthlyHistory));
+          localStorage.setItem('app_activity_logs', JSON.stringify(activityLogs));
+          localStorage.setItem('app_manual_savings', manualTotalSavings);
+          localStorage.setItem('app_team_name', savedTeamName);
+          localStorage.setItem('app_username', currentUsername);
+          localStorage.setItem('app_password', currentPassword);
+
+          recordActivityLog('Backup ပြန်ထည့်ခြင်း', `အဖွဲ့ဝင် ${members.length} ဦး စာရင်း ပြန်လည်ထည့်သွင်းပြီးပါပြီ`);
+          translateUI();
+          renderMembersList();
+          renderMonthlyHistory();
+          renderActivityLogs();
+          closeChangePasswordModal();
+          showToast(t.backupImportOk(members.length));
+        } catch (err) {
+          console.error(err);
+          showToast(t.backupReadErr);
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      if(toast && toastMsg) {
+        toastMsg.innerText = msg;
+        toast.className = "fixed top-5 left-1/2 transform -translate-x-1/2 z-50 bg-emerald-950 border border-emerald-500/50 text-emerald-300 px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold transition-all";
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 2500);
+      }
+    }
+
+    function formatNumber(num) {
+      const n = Number(num || 0);
+      return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
+
+    function parseFormattedNumber(str) {
+      if (!str) return 0;
+      return parseFloat(String(str).replace(/,/g, '')) || 0;
+    }
+
+    function handleFormattedInput(input) {
+      if (!input || input.readOnly) return;
+      let val = input.value.replace(/,/g, '');
+      if (val === '' || val === '.') return;
+      if (!isNaN(val)) {
+        let parts = val.split('.');
+        parts[0] = Number(parts[0]).toLocaleString('en-US');
+        input.value = parts.join('.');
+      }
+      if(input.id === 'dashTotalSavingsInput') {
+        calculateDashboardNet();
+      }
+      if(input.id === 'mSavings' || input.id === 'mInterestShare' || input.id === 'mLoan') {
+        autoCalculateSplitInterest();
+      }
+    }
+
+    function calculateSplitInterestDetails(savings, interestShare, loan) {
+      const totalEquity = (parseFloat(savings) || 0) + (parseFloat(interestShare) || 0);
+      const l = parseFloat(loan) || 0;
+      if (l <= 0) {
+        return { totalEquity, base2Amount: 0, excess5Amount: 0, interest2: 0, interest5: 0, totalInterest: 0 };
+      }
+      const base2Amount = Math.min(l, totalEquity);
+      const excess5Amount = Math.max(0, l - totalEquity);
+      const interest2 = Number((base2Amount * 0.02).toFixed(2));
+      const interest5 = Number((excess5Amount * 0.05).toFixed(2));
+      const totalInterest = Number((interest2 + interest5).toFixed(2));
+      return { totalEquity, base2Amount, excess5Amount, interest2, interest5, totalInterest };
+    }
+
+    function autoCalculateSplitInterest() {
+      const savings = parseFormattedNumber(document.getElementById('mSavings').value);
+      const interestShare = parseFormattedNumber(document.getElementById('mInterestShare').value);
+      const loan = parseFormattedNumber(document.getElementById('mLoan').value);
+      const details = calculateSplitInterestDetails(savings, interestShare, loan);
+      document.getElementById('mInterest').value = formatNumber(details.totalInterest);
+    }
+
+    function switchView(view) {
+      const menuView = document.getElementById('menuView');
+      const membersView = document.getElementById('membersView');
+      if(view === 'members') {
+        if(menuView) menuView.style.display = 'none';
+        if(membersView) membersView.style.display = 'block';
+        renderMembersList();
+      } else {
+        if(menuView) menuView.style.display = 'block';
+        if(membersView) membersView.style.display = 'none';
+      }
+    }
+
+    function renderMembersList(filter = '') {
+      const container = document.getElementById('membersContainer');
+      if(!container) return;
+      const t = translations[currentLang] || translations.my;
+      const filtered = members.filter(m => m.name.toLowerCase().includes(filter.toLowerCase()));
+      const countTitle = document.getElementById('memberCountTitle');
+      if(countTitle) countTitle.innerText = t.memberCount(filtered.length);
+
+      if(filtered.length === 0) {
+        container.innerHTML = `<div class="bg-cardBg border border-slate-800 p-5 text-center text-xs text-slate-400 rounded-xl">${t.memberNotFound}</div>`;
+        return;
+      }
+
+      let html = '';
+      filtered.forEach((m, idx) => {
+        const totalSavingsPlusInterest = parseFloat(m.savings || 0) + parseFloat(m.interestShare || 0);
+        const totalLoanPrincipal = parseFloat(m.loan || 0);
+        const netBalance = totalSavingsPlusInterest - totalLoanPrincipal;
+
+        html += `
+          <div class="bg-cardBg border border-slate-800 rounded-2xl p-4 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-slate-800 rounded-xl flex items-center justify-center text-slate-300 text-base">👤</div>
+                <h3 class="font-bold text-sm text-slate-100">${m.name}</h3>
+              </div>
+              <span class="text-[11px] text-slate-300 bg-darkBg border border-slate-800 px-3 py-1 rounded-lg font-bold">#${idx + 1}</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between items-center"><span class="text-slate-400">${t.sSavingsLbl}</span> <span class="font-bold text-emerald-400">${formatNumber(totalSavingsPlusInterest)} ${getCurrency()}</span></div>
+              <div class="flex justify-between items-center"><span class="text-slate-400">${t.sLoanLbl}</span> <span class="font-bold text-amber-400">${formatNumber(totalLoanPrincipal)} ${getCurrency()}</span></div>
+              <div class="flex justify-between items-center border-t border-slate-800 pt-2"><span class="text-slate-200 font-bold">${t.dashSec3}</span> <span class="font-black ${netBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${netBalance >= 0 ? '+' : ''}${formatNumber(netBalance)} ${getCurrency()}</span></div>
+            </div>
+            <div class="flex space-x-2 pt-1">
+              <button type="button" onclick="openMemberModal('edit', '${m.id}')" class="w-1/3 py-2 bg-slate-800 border border-slate-700 text-amber-400 text-xs font-bold rounded-xl flex items-center justify-center space-x-1 cursor-pointer shadow-sm">
+                <span>${t.editMember}</span>
+              </button>
+              <button type="button" onclick="openStatementModal('${m.id}')" class="w-1/3 py-2 bg-slate-800 border border-slate-700 text-indigo-300 text-xs font-bold rounded-xl flex items-center justify-center space-x-1 cursor-pointer shadow-sm">
+                <span>${t.viewSlip}</span>
+              </button>
+              <button type="button" onclick="deleteMember('${m.id}')" class="w-1/3 py-2 bg-rose-950/30 border border-rose-900/40 text-rose-400 text-xs font-bold rounded-xl flex items-center justify-center space-x-1 cursor-pointer shadow-sm">
+                <span>${t.delete}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function filterMembers() {
+      const searchInput = document.getElementById('searchInput');
+      if(searchInput) renderMembersList(searchInput.value);
+    }
+
+    function openMemberModal(mode, id) {
+      const form = document.getElementById('memberForm');
+      if(form) form.reset();
+      const editId = document.getElementById('editMemberId');
+      if(editId) editId.value = '';
+      document.getElementById('mSavings').value = '0';
+      document.getElementById('mInterestShare').value = '0';
+      document.getElementById('mLoan').value = '0';
+      document.getElementById('mInterest').value = '0';
+
+      if(mode === 'edit' && id) {
+        const m = members.find(item => item.id === id);
+        if(m) {
+          if(editId) editId.value = m.id;
+          document.getElementById('mName').value = m.name;
+          document.getElementById('mSavings').value = formatNumber(m.savings || 0);
+          document.getElementById('mInterestShare').value = formatNumber(m.interestShare || 0);
+          document.getElementById('mLoan').value = formatNumber(m.loan || 0);
+          const calc = calculateSplitInterestDetails(m.savings || 0, m.interestShare || 0, m.loan || 0);
+          document.getElementById('mInterest').value = formatNumber(calc.totalInterest);
+        }
+      }
+      const modal = document.getElementById('memberModal');
+      if(modal) modal.style.display = 'flex';
+    }
+
+    function closeMemberModal() {
+      const modal = document.getElementById('memberModal');
+      if(modal) modal.style.display = 'none';
+    }
+
+    function saveMember(e) {
+      e.preventDefault();
+      const t = translations[currentLang] || translations.my;
+      const id = document.getElementById('editMemberId').value;
+      const name = document.getElementById('mName').value.trim();
+      const savings = parseFormattedNumber(document.getElementById('mSavings').value);
+      const interestShare = parseFormattedNumber(document.getElementById('mInterestShare').value);
+      const loan = parseFormattedNumber(document.getElementById('mLoan').value);
+
+      // Always compute interest automatically by system rules to avoid manual entry errors
+      const splitCalc = calculateSplitInterestDetails(savings, interestShare, loan);
+      const interest = splitCalc.totalInterest;
+
+      if(id) {
+        const idx = members.findIndex(m => m.id === id);
+        if(idx !== -1) {
+          members[idx] = { ...members[idx], name, savings, interestShare, loan, interest };
+          recordActivityLog(`ပြင်ဆင်: ${name}`, `စုကြေး ${formatNumber(savings)}, အတိုးဝေစု ${formatNumber(interestShare)}, ချေးငွေ ${formatNumber(loan)}, ပေးရန်အတိုး ${formatNumber(interest)}`);
+        }
+      } else {
+        members.push({ id: 'M_' + Date.now(), name, savings, interestShare, loan, interest });
+        recordActivityLog(`အသစ်ထည့်: ${name}`, `စုကြေး ${formatNumber(savings)}, အတိုးဝေစု ${formatNumber(interestShare)}, ချေးငွေ ${formatNumber(loan)}, ပေးရန်အတိုး ${formatNumber(interest)}`);
+      }
+      localStorage.setItem('app_members', JSON.stringify(members));
+      closeMemberModal();
+      renderMembersList();
+      showToast(t.toastSaved);
+    }
+
+    let pendingDeleteAction = null;
+
+    function openDeleteConfirmModal(messageText, onConfirmCallback) {
+      pendingDeleteAction = onConfirmCallback;
+      const msgEl = document.getElementById('delConfirmMessage');
+      if (msgEl) msgEl.innerText = messageText;
+      const modal = document.getElementById('deleteConfirmModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeDeleteConfirmModal() {
+      pendingDeleteAction = null;
+      const modal = document.getElementById('deleteConfirmModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function confirmPendingDelete() {
+      const action = pendingDeleteAction;
+      closeDeleteConfirmModal();
+      if (typeof action === 'function') {
+        action();
+      }
+    }
+
+    function deleteMember(id) {
+      const t = translations[currentLang] || translations.my;
+      const target = members.find(m => m.id === id);
+      if (!target) return;
+
+      openDeleteConfirmModal(t.delConfirmMemberMsg(target.name), () => {
+        members = members.filter(m => m.id !== id);
+        recordActivityLog(`ဖျက်သိမ်း: ${target.name}`, `ချေးငွေ ${formatNumber(target.loan || 0)} ရှိခဲ့သော စာရင်းကို ဖျက်လိုက်ပါသည်။`);
+        localStorage.setItem('app_members', JSON.stringify(members));
+        renderMembersList();
+        showToast(t.toastDeleted);
+      });
+    }
+
+    function openReceivableInterestModal() {
+      const t = translations[currentLang] || translations.my;
+      const container = document.getElementById('riBreakdownContainer');
+      const totalDisplay = document.getElementById('riGrandTotalDisplay');
+
+      let grandTotalInterest = 0;
+      let html = '';
+
+      members.forEach((m) => {
+        const savings = parseFloat(m.savings) || 0;
+        const interestShare = parseFloat(m.interestShare) || 0;
+        const loan = parseFloat(m.loan) || 0;
+        const split = calculateSplitInterestDetails(savings, interestShare, loan);
+        const payable = split.totalInterest;
+
+        if (loan > 0 || payable > 0) {
+          grandTotalInterest += payable;
+
+          html += `
+            <div class="bg-darkBg border border-slate-800 rounded-2xl p-3 space-y-2 text-xs">
+              <div class="flex justify-between items-center border-b border-slate-800 pb-1.5">
+                <span class="font-bold text-slate-100">👤 ${m.name}</span>
+                <span class="font-black text-rose-400">${formatNumber(payable)} ${getCurrency()}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-[10px] text-slate-400">
+                <div>${t.riSavingsEquityLbl} <b class="text-emerald-400">${formatNumber(split.totalEquity)}</b></div>
+                <div class="text-right">${t.riLoanPrincipalLbl} <b class="text-amber-300">${formatNumber(loan)}</b></div>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-800/80 rounded-xl p-2 text-[10px] space-y-1">
+                <div class="flex justify-between text-slate-300">
+                  <span>• ${t.riRate2Label} (${formatNumber(split.base2Amount)} × 2%)</span>
+                  <span class="font-bold text-emerald-400">${formatNumber(split.interest2)} ${getCurrency()}</span>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                  <span>• ${t.riRate5Label} (${formatNumber(split.excess5Amount)} × 5%)</span>
+                  <span class="font-bold text-rose-400">${formatNumber(split.interest5)} ${getCurrency()}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      totalDisplay.innerText = formatNumber(Number(grandTotalInterest.toFixed(2))) + ' ' + getCurrency();
+      container.innerHTML = html || `<p class="text-xs text-slate-500 text-center py-4">${t.riNoBorrowers}</p>`;
+      document.getElementById('receivableInterestModal').style.display = 'flex';
+    }
+
+    function closeReceivableInterestModal() {
+      document.getElementById('receivableInterestModal').style.display = 'none';
+    }
+
+    function openBorrowersListModal() {
+      const t = translations[currentLang] || translations.my;
+      const container = document.getElementById('blContainer');
+
+      let borrowerCount = 0;
+      let sumPrincipal = 0;
+      let sumInterest = 0;
+      let html = '';
+
+      members.forEach((m) => {
+        const loan = parseFloat(m.loan) || 0;
+        const split = calculateSplitInterestDetails(m.savings || 0, m.interestShare || 0, loan);
+        const interest = split.totalInterest;
+
+        if (loan > 0 || interest > 0) {
+          borrowerCount++;
+          sumPrincipal += loan;
+          sumInterest += interest;
+          const rowTotal = Number((loan + interest).toFixed(2));
+
+          html += `
+            <div class="bg-darkBg border border-slate-800 rounded-2xl p-3 space-y-2 text-xs">
+              <div class="flex justify-between items-center border-b border-slate-800 pb-1.5">
+                <span class="font-bold text-slate-100">#${borrowerCount} • ${m.name}</span>
+                <span class="font-black text-emerald-400">${formatNumber(rowTotal)} ${getCurrency()}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div class="bg-slate-900/90 border border-slate-800/80 rounded-xl px-2.5 py-1.5 flex justify-between items-center">
+                  <span class="text-slate-400 text-[10px]">${t.shortPrincipal}</span>
+                  <span class="font-bold text-amber-400">${formatNumber(loan)}</span>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800/80 rounded-xl px-2.5 py-1.5 flex justify-between items-center">
+                  <span class="text-slate-400 text-[10px]">${t.shortInterest}</span>
+                  <span class="font-bold text-rose-400">${formatNumber(interest)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      const grandTotal = Number((sumPrincipal + sumInterest).toFixed(2));
+      document.getElementById('blTotalCount').innerText = `${borrowerCount} ${t.unitPerson}`;
+      document.getElementById('blTotalPrincipal').innerText = `${formatNumber(Number(sumPrincipal.toFixed(2)))} ${getCurrency()}`;
+      document.getElementById('blTotalInterest').innerText = `${formatNumber(Number(sumInterest.toFixed(2)))} ${getCurrency()}`;
+      document.getElementById('blGrandTotal').innerText = `${formatNumber(grandTotal)} ${getCurrency()}`;
+
+      container.innerHTML = html || `<p class="text-xs text-slate-500 text-center py-4">${t.blNoData}</p>`;
+      document.getElementById('borrowersListModal').style.display = 'flex';
+    }
+
+    function closeBorrowersListModal() {
+      document.getElementById('borrowersListModal').style.display = 'none';
+    }
+
+    async function shareBorrowersPDF() {
+      const t = translations[currentLang] || translations.my;
+      const activeBorrowers = members.filter(m => {
+        const l = parseFloat(m.loan) || 0;
+        const i = calculateSplitInterestDetails(m.savings || 0, m.interestShare || 0, l).totalInterest;
+        return l > 0 || i > 0;
+      });
+      if (activeBorrowers.length === 0) {
+        showToast(t.blNoData);
+        return;
+      }
+
+      showToast(t.pdfCreating);
+
+      let sumPrincipal = 0;
+      let sumInterest = 0;
+      let rowsHtml = '';
+
+      activeBorrowers.forEach((m, idx) => {
+        const loan = parseFloat(m.loan) || 0;
+        const interest = calculateSplitInterestDetails(m.savings || 0, m.interestShare || 0, loan).totalInterest;
+        const rowTotal = Number((loan + interest).toFixed(2));
+        sumPrincipal += loan;
+        sumInterest += interest;
+
+        const rowBg = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50';
+        rowsHtml += `
+          <tr class="${rowBg}">
+            <td class="py-2 px-2 text-center border border-slate-300 font-bold text-slate-700">${idx + 1}</td>
+            <td class="py-2 px-3 text-left border border-slate-300 font-bold text-slate-900">${m.name}</td>
+            <td class="py-2 px-3 text-right border border-slate-300 font-bold text-amber-800">${formatNumber(loan)}</td>
+            <td class="py-2 px-3 text-right border border-slate-300 font-bold text-rose-700">${formatNumber(interest)}</td>
+            <td class="py-2 px-3 text-right border border-slate-300 font-black text-emerald-900">${formatNumber(rowTotal)}</td>
+          </tr>
+        `;
+      });
+
+      const grandTotal = Number((sumPrincipal + sumInterest).toFixed(2));
+
+      document.getElementById('pdfBlTeamName').innerText = savedTeamName;
+      document.getElementById('pdfBlDate').innerText = `Date: ${new Date().toLocaleDateString()}`;
+      document.getElementById('pdfBlCount').innerText = `${activeBorrowers.length} ${t.unitPerson}`;
+      document.getElementById('pdfBlPrincipal').innerText = `${formatNumber(Number(sumPrincipal.toFixed(2)))} ${getCurrency()}`;
+      document.getElementById('pdfBlInterest').innerText = `${formatNumber(Number(sumInterest.toFixed(2)))} ${getCurrency()}`;
+      document.getElementById('pdfBlTableBody').innerHTML = rowsHtml;
+      document.getElementById('pdfBlFootPrincipal').innerText = formatNumber(Number(sumPrincipal.toFixed(2)));
+      document.getElementById('pdfBlFootInterest').innerText = formatNumber(Number(sumInterest.toFixed(2)));
+      document.getElementById('pdfBlFootGrand').innerText = `${formatNumber(grandTotal)} ${getCurrency()}`;
+
+      const element = document.getElementById('pdfBorrowersTemplate');
+
+      try {
+        const canvas = await html2canvas(element, { scale: 2, useCORS: true });
+        const imgData = canvas.toDataURL('image/png');
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pageWidth = 190;
+        const pageHeight = 277;
+        const imgHeight = (canvas.height * pageWidth) / canvas.width;
+
+        let heightLeft = imgHeight;
+        let position = 10;
+
+        pdf.addImage(imgData, 'PNG', 10, position, pageWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight + 10;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 10, position, pageWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+
+        const pdfBlob = pdf.output('blob');
+        const fileName = `${savedTeamName}-Borrowers.pdf`;
+        const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: t.borrowersTitle
+          });
+          showToast(t.pdfSharedOk);
+        } else {
+          pdf.save(fileName);
+          showToast(t.pdfDownloadedOk);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast(t.pdfError);
+      }
+    }
+
+    function openMonthlyModal() {
+      document.getElementById('mMonthName').value = '';
+      document.getElementById('mAddSavings').value = '0';
+      document.getElementById('mAddInterest').value = '0';
+      const logWrapper = document.getElementById('activityLogWrapper');
+      const logIcon = document.getElementById('activityLogToggleIcon');
+      if (logWrapper) logWrapper.style.display = 'none';
+      if (logIcon) logIcon.innerText = '▼';
+      renderMonthlyHistory();
+      renderActivityLogs();
+      document.getElementById('monthlyModal').style.display = 'flex';
+    }
+
+    function toggleActivityLogView() {
+      const logWrapper = document.getElementById('activityLogWrapper');
+      const logIcon = document.getElementById('activityLogToggleIcon');
+      if (!logWrapper) return;
+      const isHidden = logWrapper.style.display === 'none';
+      logWrapper.style.display = isHidden ? 'block' : 'none';
+      if (logIcon) logIcon.innerText = isHidden ? '▲' : '▼';
+    }
+
+    function closeMonthlyModal() {
+      document.getElementById('monthlyModal').style.display = 'none';
+    }
+
+    function saveMonthlyEntry(e) {
+      e.preventDefault();
+      const t = translations[currentLang] || translations.my;
+
+      if (members.length === 0) {
+        showToast(t.noMembersErr);
+        return;
+      }
+
+      const monthName = document.getElementById('mMonthName').value.trim();
+      const addSavings = parseFormattedNumber(document.getElementById('mAddSavings').value);
+      const addInterest = parseFormattedNumber(document.getElementById('mAddInterest').value);
+      const grandTotal = addSavings + addInterest;
+
+      const count = members.length;
+      const savingsPerMember = addSavings / count;
+      const interestPerMember = addInterest / count;
+
+      members = members.map(m => {
+        const nextSavings = (parseFloat(m.savings) || 0) + savingsPerMember;
+        const nextIntShare = (parseFloat(m.interestShare) || 0) + interestPerMember;
+        const nextInterest = calculateSplitInterestDetails(nextSavings, nextIntShare, m.loan || 0).totalInterest;
+        return {
+          ...m,
+          savings: nextSavings,
+          interestShare: nextIntShare,
+          interest: nextInterest
+        };
+      });
+
+      manualTotalSavings += grandTotal;
+      localStorage.setItem('app_manual_savings', manualTotalSavings);
+      localStorage.setItem('app_members', JSON.stringify(members));
+
+      monthlyHistory.unshift({
+        id: 'H_' + Date.now(),
+        month: monthName,
+        savings: addSavings,
+        interest: addInterest,
+        total: grandTotal,
+        memberCount: count,
+        date: new Date().toLocaleDateString()
+      });
+      localStorage.setItem('app_monthly_history', JSON.stringify(monthlyHistory));
+      recordActivityLog(`လစဉ်ခွဲဝေမှု: ${monthName}`, `စုကြေး +${formatNumber(addSavings)}, အတိုး +${formatNumber(addInterest)} (${count} ဦး ခွဲဝေ)`);
+
+      showToast(t.toastSaved);
+      renderMonthlyHistory();
+      renderActivityLogs();
+      renderMembersList();
+      closeMonthlyModal();
+    }
+
+    function deleteMonthlyHistory(historyId) {
+      const t = translations[currentLang] || translations.my;
+      const idx = monthlyHistory.findIndex(item => item.id === historyId);
+      if (idx === -1) return;
+
+      const entry = monthlyHistory[idx];
+      openDeleteConfirmModal(t.delConfirmHistoryMsg(entry.month), () => {
+        const currentIdx = monthlyHistory.findIndex(item => item.id === historyId);
+        if (currentIdx === -1) return;
+
+        const currentEntry = monthlyHistory[currentIdx];
+        const addSavings = parseFloat(currentEntry.savings) || 0;
+        const addInterest = parseFloat(currentEntry.interest) || 0;
+        const grandTotal = parseFloat(currentEntry.total) || (addSavings + addInterest);
+        const count = parseInt(currentEntry.memberCount, 10) || members.length || 1;
+
+        const savingsPerMember = addSavings / count;
+        const interestPerMember = addInterest / count;
+
+        members = members.map(m => {
+          const nextSavings = Math.max(0, Number(((parseFloat(m.savings) || 0) - savingsPerMember).toFixed(2)));
+          const nextIntShare = Math.max(0, Number(((parseFloat(m.interestShare) || 0) - interestPerMember).toFixed(2)));
+          const nextInterest = calculateSplitInterestDetails(nextSavings, nextIntShare, m.loan || 0).totalInterest;
+          return {
+            ...m,
+            savings: nextSavings,
+            interestShare: nextIntShare,
+            interest: nextInterest
+          };
+        });
+
+        manualTotalSavings = Math.max(0, Number((manualTotalSavings - grandTotal).toFixed(2)));
+        monthlyHistory.splice(currentIdx, 1);
+
+        localStorage.setItem('app_members', JSON.stringify(members));
+        localStorage.setItem('app_manual_savings', manualTotalSavings);
+        localStorage.setItem('app_monthly_history', JSON.stringify(monthlyHistory));
+        recordActivityLog(`လစဉ်မှတ်တမ်း ဖျက်ခြင်း: ${currentEntry.month}`, `စုကြေး -${formatNumber(addSavings)}, အတိုး -${formatNumber(addInterest)} ပြန်ညှိပြီးပါပြီ`);
+
+        showToast(t.toastHistoryDeleted);
+        renderMonthlyHistory();
+        renderActivityLogs();
+        renderMembersList();
+      });
+    }
+
+    function renderMonthlyHistory() {
+      const container = document.getElementById('monthlyHistoryContainer');
+      if (!container) return;
+      const t = translations[currentLang] || translations.my;
+
+      if (monthlyHistory.length === 0) {
+        container.innerHTML = `<p class="text-[10px] text-slate-500 text-center py-2">${t.noHistory}</p>`;
+        return;
+      }
+
+      let html = '';
+      monthlyHistory.forEach(h => {
+        html += `
+          <div class="bg-darkBg border border-slate-800 rounded-xl p-2.5 text-[11px] space-y-1">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-amber-400">${h.month}</span>
+              <div class="flex items-center space-x-2">
+                <span class="text-[9px] text-slate-400">${h.date}</span>
+                <button type="button" onclick="deleteMonthlyHistory('${h.id}')" class="px-1.5 py-0.5 bg-rose-950/50 hover:bg-rose-900/60 border border-rose-800/60 text-rose-400 rounded-lg text-[10px] font-bold cursor-pointer" title="Delete entry">🗑️ ${t.delete.replace('🗑️ ', '')}</button>
+              </div>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span>${t.shortSavings} <b class="text-emerald-400">${formatNumber(h.savings)}</b></span>
+              <span>${t.shortInterest} <b class="text-emerald-400">${formatNumber(h.interest)}</b></span>
+              <span>${t.shortTotal} <b class="text-indigo-400">${formatNumber(h.total)}</b></span>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function renderActivityLogs() {
+      const container = document.getElementById('activityLogContainer');
+      if (!container) return;
+      const t = translations[currentLang] || translations.my;
+
+      if (!Array.isArray(activityLogs) || activityLogs.length === 0) {
+        container.innerHTML = `<p class="text-[10px] text-slate-500 text-center py-2">${t.noActivityLog}</p>`;
+        return;
+      }
+
+      container.innerHTML = activityLogs.slice(0, 15).map(log => `
+        <div class="bg-darkBg/90 border border-slate-800/90 rounded-xl px-2.5 py-2 text-[10px] space-y-0.5">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-slate-200">${log.title}</span>
+            <span class="text-[9px] text-slate-500">${log.time}</span>
+          </div>
+          <p class="text-slate-400">${log.detail}</p>
+        </div>
+      `).join('');
+    }
+
+    function openDashboardModal() {
+      const savingsInput = document.getElementById('dashTotalSavingsInput');
+      if(savingsInput) savingsInput.value = formatNumber(manualTotalSavings);
+
+      const totalLoans = members.reduce((sum, m) => sum + parseFloat(m.loan || 0), 0);
+      const loanInput = document.getElementById('dashTotalLoanInput');
+      if(loanInput) loanInput.value = formatNumber(totalLoans);
+      calculateDashboardNet();
+      const modal = document.getElementById('dashboardModal');
+      if(modal) modal.style.display = 'flex';
+    }
+
+    function closeDashboardModal() {
+      const modal = document.getElementById('dashboardModal');
+      if(modal) modal.style.display = 'none';
+    }
+
+    function calculateDashboardNet() {
+      const savingsInput = document.getElementById('dashTotalSavingsInput');
+      const savingsVal = savingsInput ? parseFormattedNumber(savingsInput.value) : manualTotalSavings;
+      const totalLoans = members.reduce((sum, m) => sum + parseFloat(m.loan || 0), 0);
+      const loanInput = document.getElementById('dashTotalLoanInput');
+      if(loanInput) loanInput.value = formatNumber(totalLoans);
+      const net = savingsVal - totalLoans;
+      const netDisplay = document.getElementById('dashNetBalanceDisplay');
+      if(netDisplay) netDisplay.innerText = (net >= 0 ? '+' : '') + formatNumber(net) + ' ' + getCurrency();
+      manualTotalSavings = savingsVal;
+      localStorage.setItem('app_manual_savings', manualTotalSavings);
+    }
+
+    let currentShareMember = null;
+
+    function openStatementModal(id) {
+      const m = members.find(item => item.id === id);
+      if(!m) return;
+      currentShareMember = m;
+      const t = translations[currentLang] || translations.my;
+      const curr = getCurrency();
+
+      const splitCalc = calculateSplitInterestDetails(m.savings, m.interestShare, m.loan);
+      const effectiveInterest = splitCalc.totalInterest;
+
+      document.getElementById('stmtName').innerText = m.name;
+      document.getElementById('stmtSavings').innerText = formatNumber(m.savings) + ' ' + curr;
+      document.getElementById('stmtInterestShare').innerText = formatNumber(m.interestShare) + ' ' + curr;
+
+      const totalSavings = parseFloat(m.savings || 0) + parseFloat(m.interestShare || 0);
+      document.getElementById('stmtTotalSavingsVal').innerText = formatNumber(totalSavings) + ' ' + curr;
+
+      document.getElementById('stmtLoan').innerText = formatNumber(m.loan) + ' ' + curr;
+      document.getElementById('stmtTier2Label').innerText = `• ၂% အတိုး (${formatNumber(splitCalc.base2Amount)} ${curr})`;
+      document.getElementById('stmtTier2Val').innerText = formatNumber(splitCalc.interest2) + ' ' + curr;
+      document.getElementById('stmtTier5Label').innerText = `• ၅% အတိုး (${formatNumber(splitCalc.excess5Amount)} ${curr})`;
+      document.getElementById('stmtTier5Val').innerText = formatNumber(splitCalc.interest5) + ' ' + curr;
+      document.getElementById('stmtMonthlyInterest').innerText = formatNumber(effectiveInterest) + ' ' + curr;
+
+      const totalPayable = parseFloat(m.loan || 0) + parseFloat(effectiveInterest || 0);
+      document.getElementById('stmtTotalPayable').innerText = formatNumber(totalPayable) + ' ' + curr;
+
+      document.getElementById('calcPlus').innerText = formatNumber(totalSavings) + ' ' + curr;
+      document.getElementById('calcMinus').innerText = formatNumber(totalPayable) + ' ' + curr;
+
+      const netFinal = totalSavings - totalPayable;
+      const finalBox = document.getElementById('calcFinalBox');
+      const finalLbl = document.getElementById('t_calcFinalLbl');
+      const netFinalEl = document.getElementById('calcNetFinal');
+
+      if (netFinal >= 0) {
+        if (finalBox) finalBox.className = 'bg-emerald-100 border border-emerald-400 rounded-lg p-2 text-center mt-1';
+        if (finalLbl) {
+          finalLbl.className = 'block text-[10px] text-emerald-800 font-bold';
+          finalLbl.innerText = t.calcFinalLbl;
+        }
+        if (netFinalEl) {
+          netFinalEl.className = 'text-sm font-black text-emerald-950';
+          netFinalEl.innerText = '+' + formatNumber(netFinal) + ' ' + curr;
+        }
+      } else {
+        if (finalBox) finalBox.className = 'bg-rose-100 border border-rose-400 rounded-lg p-2 text-center mt-1';
+        if (finalLbl) {
+          finalLbl.className = 'block text-[10px] text-rose-800 font-bold';
+          finalLbl.innerText = t.calcFinalPayableLbl;
+        }
+        if (netFinalEl) {
+          netFinalEl.className = 'text-sm font-black text-rose-950';
+          netFinalEl.innerText = formatNumber(netFinal) + ' ' + curr;
+        }
+      }
+
+      const modal = document.getElementById('statementModal');
+      if(modal) modal.style.display = 'flex';
+    }
+
+    function closeStatementModal() {
+      const modal = document.getElementById('statementModal');
+      if(modal) modal.style.display = 'none';
+    }
+
+    function openChangePasswordModal() {
+      const nameInput = document.getElementById('newTeamName');
+      if(nameInput) nameInput.value = savedTeamName;
+      const userIn = document.getElementById('newUsername');
+      if(userIn) userIn.value = currentUsername;
+      const passIn = document.getElementById('newPassword');
+      if(passIn) passIn.value = currentPassword;
+
+      const modal = document.getElementById('passwordModal');
+      if(modal) modal.style.display = 'flex';
+    }
+
+    function closeChangePasswordModal() {
+      const modal = document.getElementById('passwordModal');
+      if(modal) modal.style.display = 'none';
+    }
+
+    function saveSettings() {
+      const t = translations[currentLang] || translations.my;
+      const nameInput = document.getElementById('newTeamName');
+      const userIn = document.getElementById('newUsername');
+      const passIn = document.getElementById('newPassword');
+
+      if(nameInput && nameInput.value.trim() !== '') {
+        savedTeamName = nameInput.value.trim();
+        localStorage.setItem('app_team_name', savedTeamName);
+        const headerTitle = document.getElementById('appHeaderTitle');
+        if(headerTitle) headerTitle.innerText = savedTeamName;
+      }
+      if(userIn && userIn.value.trim() !== '') {
+        currentUsername = userIn.value.trim();
+        localStorage.setItem('app_username', currentUsername);
+      }
+      if(passIn && passIn.value.trim() !== '') {
+        currentPassword = passIn.value.trim();
+        localStorage.setItem('app_password', currentPassword);
+      }
+
+      recordActivityLog('ဆက်တင်ပြင်ဆင်မှု', `အဖွဲ့အမည်: ${savedTeamName}`);
+      showToast(t.toastSaved);
+      closeChangePasswordModal();
+      translateUI();
+      renderMembersList();
+    }
+
+    async function shareDashboardPDF() {
+      const t = translations[currentLang] || translations.my;
+      showToast(t.pdfCreating);
+      const savingsVal = parseFormattedNumber(document.getElementById('dashTotalSavingsInput').value);
+      const totalLoans = members.reduce((sum, m) => sum + parseFloat(m.loan || 0), 0);
+      const netBal = document.getElementById('dashNetBalanceDisplay').innerText;
+
+      document.getElementById('pdfDashTeamName').innerText = savedTeamName;
+      document.getElementById('pdfDashDate').innerText = `Date: ${new Date().toLocaleDateString()}`;
+      document.getElementById('pdfDashSavingsVal').innerText = formatNumber(savingsVal);
+      document.getElementById('pdfDashLoanVal').innerText = formatNumber(totalLoans);
+      document.getElementById('pdfDashNetVal').innerText = netBal;
+      document.querySelectorAll('#pdfDashboardTemplate .currency-label').forEach(el => el.innerText = getCurrency());
+
+      const element = document.getElementById('pdfDashboardTemplate');
+
+      try {
+        const canvas = await html2canvas(element, { scale: 2, useCORS: true });
+        const imgData = canvas.toDataURL('image/png');
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const imgWidth = 190;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+        pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+
+        const pdfBlob = pdf.output('blob');
+        const file = new File([pdfBlob], `${savedTeamName}-Summary.pdf`, { type: 'application/pdf' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: t.dashTitle
+          });
+          showToast(t.pdfSharedOk);
+        } else {
+          pdf.save(`${savedTeamName}-Summary.pdf`);
+          showToast(t.pdfDownloadedOk);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast(t.pdfError);
+      }
+    }
+
+    async function shareMemberPDF() {
+      if(!currentShareMember) return;
+      const t = translations[currentLang] || translations.my;
+      showToast(t.pdfCreating);
+      const curr = getCurrency();
+
+      const m = currentShareMember;
+      const splitCalc = calculateSplitInterestDetails(m.savings, m.interestShare, m.loan);
+      const effectiveInterest = splitCalc.totalInterest;
+      const totalSavings = parseFloat(m.savings || 0) + parseFloat(m.interestShare || 0);
+      const totalPayable = parseFloat(m.loan || 0) + parseFloat(effectiveInterest || 0);
+      const netFinal = totalSavings - totalPayable;
+
+      document.getElementById('pdfStmtTeamName').innerText = savedTeamName;
+      document.getElementById('pdfStmtDate').innerText = `Date: ${new Date().toLocaleDateString()}`;
+      document.getElementById('pdfStmtName').innerText = m.name;
+      document.getElementById('pdfStmtSavings').innerText = formatNumber(m.savings) + ' ' + curr;
+      document.getElementById('pdfStmtInterestShare').innerText = formatNumber(m.interestShare) + ' ' + curr;
+      document.getElementById('pdfStmtTotalSavings').innerText = formatNumber(totalSavings) + ' ' + curr;
+      document.getElementById('pdfStmtLoan').innerText = formatNumber(m.loan) + ' ' + curr;
+      document.getElementById('pdfStmtTier2Lbl').innerText = `• ၂% အတိုး (${formatNumber(splitCalc.base2Amount)} ${curr})`;
+      document.getElementById('pdfStmtTier2Val').innerText = formatNumber(splitCalc.interest2) + ' ' + curr;
+      document.getElementById('pdfStmtTier5Lbl').innerText = `• ၅% အတိုး (${formatNumber(splitCalc.excess5Amount)} ${curr})`;
+      document.getElementById('pdfStmtTier5Val').innerText = formatNumber(splitCalc.interest5) + ' ' + curr;
+      document.getElementById('pdfStmtInterest').innerText = formatNumber(effectiveInterest) + ' ' + curr;
+      document.getElementById('pdfStmtTotalPayable').innerText = formatNumber(totalPayable) + ' ' + curr;
+      document.getElementById('pdfStmtCalcPlus').innerText = formatNumber(totalSavings) + ' ' + curr;
+      document.getElementById('pdfStmtCalcMinus').innerText = formatNumber(totalPayable) + ' ' + curr;
+
+      const pdfFinalBox = document.getElementById('pdfStmtFinalBox');
+      const pdfFinalLbl = document.getElementById('pdfStmtCalcFinalLbl');
+      const pdfCalcNet = document.getElementById('pdfStmtCalcNet');
+
+      if (netFinal >= 0) {
+        if (pdfFinalBox) pdfFinalBox.className = 'bg-emerald-100 border border-emerald-400 rounded-xl p-3 text-center mt-2';
+        if (pdfFinalLbl) {
+          pdfFinalLbl.className = 'block text-xs text-emerald-800 font-bold';
+          pdfFinalLbl.innerText = t.calcFinalLbl;
+        }
+        if (pdfCalcNet) {
+          pdfCalcNet.className = 'text-base font-black text-emerald-950';
+          pdfCalcNet.innerText = '+' + formatNumber(netFinal) + ' ' + curr;
+        }
+      } else {
+        if (pdfFinalBox) pdfFinalBox.className = 'bg-rose-100 border border-rose-400 rounded-xl p-3 text-center mt-2';
+        if (pdfFinalLbl) {
+          pdfFinalLbl.className = 'block text-xs text-rose-800 font-bold';
+          pdfFinalLbl.innerText = t.calcFinalPayableLbl;
+        }
+        if (pdfCalcNet) {
+          pdfCalcNet.className = 'text-base font-black text-rose-950';
+          pdfCalcNet.innerText = formatNumber(netFinal) + ' ' + curr;
+        }
+      }
+
+      const element = document.getElementById('pdfStatementTemplate');
+
+      try {
+        const canvas = await html2canvas(element, { scale: 2, useCORS: true });
+        const imgData = canvas.toDataURL('image/png');
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const imgWidth = 190;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+        pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+
+        const pdfBlob = pdf.output('blob');
+        const file = new File([pdfBlob], `${m.name}-Statement.pdf`, { type: 'application/pdf' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: `${m.name} Statement`
+          });
+          showToast(t.pdfSharedOk);
+        } else {
+          pdf.save(`${m.name}-Statement.pdf`);
+          showToast(t.pdfDownloadedOk);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast(t.pdfError);
+      }
+    }
+  </script>
+</body>
+</html>
