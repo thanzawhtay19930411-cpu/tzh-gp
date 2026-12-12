@@ -37,9 +37,9 @@
   </script>
 
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Pyidaungsu:wght@400;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700;900&family=Padauk:wght@400;700&display=swap');
     html, body {
-      font-family: 'Pyidaungsu', sans-serif;
+      font-family: 'Noto Sans Myanmar', 'Padauk', 'Pyidaungsu', 'Myanmar Text', sans-serif;
       box-sizing: border-box;
       background-color: #0b0f19;
       color: #f1f5f9;
@@ -48,6 +48,10 @@
     }
     *, *::before, *::after {
       box-sizing: border-box;
+      font-family: inherit;
+    }
+    .myanmar-pdf-font {
+      font-family: 'Noto Sans Myanmar', 'Padauk', 'Pyidaungsu', 'Myanmar Text', sans-serif !important;
     }
     .bg-darkBg { background-color: #0b0f19; }
     .bg-cardBg { background-color: #131b2e; }
@@ -155,115 +159,131 @@
   </div>
 
   <!-- HEADER -->
-  <header id="mainHeader" style="display:none;" class="bg-cardBg border-b border-slate-800 sticky top-0 z-30 px-3 py-3 flex items-center justify-between gap-2 shadow-md w-full max-w-full overflow-x-hidden">
-    <div class="flex items-center space-x-2 min-w-0 flex-1">
-      <div class="w-9 h-9 shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold text-base">📊</div>
-      <div class="min-w-0 flex-1">
-        <h1 id="appHeaderTitle" class="text-sm font-bold text-slate-100 truncate">မိသားစု စီးပွားရေး စာရင်း</h1>
-        <p id="t_headerSubtitle" class="text-[10px] text-slate-400 truncate">အဖွဲ့လိုက် စုကြေး & ချေးငွေ စနစ်</p>
+  <header id="mainHeader" style="display:none;" class="bg-cardBg border-b border-slate-800 sticky top-0 z-30 px-4 sm:px-6 lg:px-10 py-3.5 shadow-md w-full max-w-full overflow-x-hidden">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3 w-full">
+      <div class="flex items-center space-x-3 min-w-0 flex-1">
+        <div class="w-10 h-10 shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold text-lg">📊</div>
+        <div class="min-w-0 flex-1">
+          <h1 id="appHeaderTitle" class="text-sm sm:text-base lg:text-lg font-bold text-slate-100 truncate">မိသားစု စီးပွားရေး စာရင်း</h1>
+          <p id="t_headerSubtitle" class="text-[11px] sm:text-xs text-slate-400 truncate">အဖွဲ့လိုက် စုကြေး & ချေးငွေ စနစ်</p>
+        </div>
       </div>
-    </div>
-    <div class="flex items-center space-x-1.5 shrink-0">
-      <!-- Language Selector Dropdown -->
-      <select id="langSelector" onchange="changeLanguage(this.value)" class="px-2 py-1.5 text-xs font-bold bg-darkBg border border-slate-700 text-amber-400 rounded-xl cursor-pointer shrink-0">
-        <option value="my">🇲🇲 မြန်မာ</option>
-        <option value="en">🇬🇧 English</option>
-        <option value="ms">🇲🇾 Malaysia</option>
-        <option value="ne">🇳🇵 Nepal</option>
-        <option value="bn">🇧🇩 Bangladesh</option>
-        <option value="th">🇹🇭 Thailand</option>
-      </select>
+      <div class="flex items-center space-x-2 shrink-0">
+        <!-- Language Selector Dropdown -->
+        <select id="langSelector" onchange="changeLanguage(this.value)" class="px-2.5 sm:px-3 py-2 text-xs font-bold bg-darkBg border border-slate-700 text-amber-400 rounded-xl cursor-pointer shrink-0">
+          <option value="my">🇲🇲 မြန်မာ</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="ms">🇲🇾 Malaysia</option>
+          <option value="ne">🇳🇵 Nepal</option>
+          <option value="bn">🇧🇩 Bangladesh</option>
+          <option value="th">🇹🇭 Thailand</option>
+        </select>
 
-      <button onclick="openChangePasswordModal()" class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 text-sm shadow-sm cursor-pointer" title="Settings">
-        ⚙️
-      </button>
+        <button onclick="openChangePasswordModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 text-sm shadow-sm cursor-pointer transition-colors" title="Settings">
+          ⚙️
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- MAIN MENU VIEW -->
-  <main id="menuView" style="display:none;" class="p-4 space-y-4 w-full max-w-md mx-auto overflow-x-hidden">
+  <main id="menuView" style="display:none;" class="p-4 sm:p-6 lg:p-8 space-y-5 lg:space-y-6 w-full max-w-md md:max-w-3xl lg:max-w-6xl mx-auto overflow-x-hidden">
     <!-- Hero Banner Card -->
-    <div class="bg-gradient-to-br from-cardBg to-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg relative overflow-hidden w-full">
-      <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-amber-500/10 rounded-full blur-xl pointer-events-none"></div>
-      <h2 id="t_bannerTitle" class="text-base font-bold text-slate-100 mb-1 break-words">အဖွဲ့လိုက် စုကြေး & ချေးငွေ အသင်း</h2>
-      <p id="t_bannerDesc" class="text-xs text-slate-400 mb-4 break-words">လစဉ် စုငွေစာရင်းများနှင့် ချေးငွေအတိုးများကို လွယ်ကူစွာ စီမံခန့်ခွဲပါ။</p>
-      <button onclick="switchView('members')" class="w-full py-3 px-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs flex items-center justify-center space-x-2 shadow-lg transition-all cursor-pointer">
+    <div class="bg-gradient-to-br from-cardBg via-slate-900 to-slate-900/90 border border-slate-800 rounded-2xl lg:rounded-3xl p-5 sm:p-6 lg:p-8 shadow-lg relative overflow-hidden w-full flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-8">
+      <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="space-y-1.5 lg:space-y-2 flex-1">
+        <h2 id="t_bannerTitle" class="text-base sm:text-lg lg:text-2xl font-bold text-slate-100 break-words">အဖွဲ့လိုက် စုကြေး & ချေးငွေ အသင်း</h2>
+        <p id="t_bannerDesc" class="text-xs sm:text-sm text-slate-400 break-words">လစဉ် စုငွေစာရင်းများနှင့် ချေးငွေအတိုးများကို လွယ်ကူစွာ စီမံခန့်ခွဲပါ။</p>
+      </div>
+      <button onclick="switchView('members')" class="w-full lg:w-auto lg:min-w-[260px] py-3.5 px-6 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl lg:rounded-2xl text-xs sm:text-sm flex items-center justify-center space-x-2 shadow-lg transition-all cursor-pointer shrink-0">
         <span id="t_viewMembersBtn" class="truncate">👥 အဖွဲ့ဝင် စာရင်းများ ကြည့်ရန်</span>
       </button>
     </div>
 
     <!-- Quick Options Grid -->
-    <div class="grid grid-cols-2 gap-3 w-full">
-      <div onclick="openMemberModal('add')" class="bg-cardBg border border-slate-800 hover:border-slate-700 p-3.5 sm:p-4 rounded-2xl flex flex-col items-center justify-center text-center space-y-2 cursor-pointer shadow-sm transition-all min-w-0">
-        <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-lg">➕</div>
-        <span id="t_addMemberQuick" class="text-xs font-bold text-slate-200 break-words leading-snug">အဖွဲ့ဝင် အသစ်ထည့်ရန်</span>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5 w-full">
+      <div onclick="openMemberModal('add')" class="bg-cardBg border border-slate-800 hover:border-emerald-500/50 p-4 sm:p-5 lg:p-6 rounded-2xl flex flex-col items-center justify-center text-center space-y-2.5 cursor-pointer shadow-sm transition-all min-w-0">
+        <div class="w-11 h-11 lg:w-12 lg:h-12 shrink-0 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl">➕</div>
+        <span id="t_addMemberQuick" class="text-xs sm:text-sm font-bold text-slate-200 break-words leading-snug">အဖွဲ့ဝင် အသစ်ထည့်ရန်</span>
       </div>
-      <div onclick="openDashboardModal()" class="bg-cardBg border border-slate-800 hover:border-slate-700 p-3.5 sm:p-4 rounded-2xl flex flex-col items-center justify-center text-center space-y-2 cursor-pointer shadow-sm transition-all min-w-0">
-        <div class="w-10 h-10 shrink-0 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-lg">📋</div>
-        <span id="t_dashboardQuick" class="text-xs font-bold text-slate-200 break-words leading-snug">လက်ကျန်ငွေ စာရင်းချုပ်</span>
+      <div onclick="openDashboardModal()" class="bg-cardBg border border-slate-800 hover:border-indigo-500/50 p-4 sm:p-5 lg:p-6 rounded-2xl flex flex-col items-center justify-center text-center space-y-2.5 cursor-pointer shadow-sm transition-all min-w-0">
+        <div class="w-11 h-11 lg:w-12 lg:h-12 shrink-0 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-xl">📋</div>
+        <span id="t_dashboardQuick" class="text-xs sm:text-sm font-bold text-slate-200 break-words leading-snug">လက်ကျန်ငွေ စာရင်းချုပ်</span>
+      </div>
+      <!-- Desktop / Tablet Extra Quick Shortcut Cards -->
+      <div onclick="openBorrowersListModal()" class="hidden lg:flex bg-cardBg border border-slate-800 hover:border-rose-500/50 p-6 rounded-2xl flex-col items-center justify-center text-center space-y-2.5 cursor-pointer shadow-sm transition-all min-w-0">
+        <div class="w-12 h-12 shrink-0 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 text-xl">💳</div>
+        <span class="text-sm font-bold text-rose-300 break-words leading-snug">ချေးငွေရယူထားသူများ စာရင်း</span>
+      </div>
+      <div onclick="openMonthlyModal()" class="hidden lg:flex bg-cardBg border border-slate-800 hover:border-emerald-500/50 p-6 rounded-2xl flex-col items-center justify-center text-center space-y-2.5 cursor-pointer shadow-sm transition-all min-w-0">
+        <div class="w-12 h-12 shrink-0 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl">💰</div>
+        <span class="text-sm font-bold text-emerald-300 break-words leading-snug">လစဉ် စုငွေ & အတိုးရရှိမှု</span>
       </div>
     </div>
 
-    <!-- Active Borrowers Summary Card -->
-    <div onclick="openBorrowersListModal()" class="bg-cardBg border border-rose-900/50 hover:border-rose-500/50 p-4 rounded-2xl flex items-center justify-between gap-2.5 cursor-pointer shadow-sm transition-all w-full min-w-0">
-      <div class="flex items-center space-x-3 min-w-0 flex-1">
-        <div class="w-10 h-10 shrink-0 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 text-xl">💳</div>
-        <div class="min-w-0 flex-1">
-          <h3 id="t_borrowersTitle" class="text-xs font-bold text-rose-400 break-words leading-snug">ချေးငွေရယူထားသူများ စာရင်း</h3>
-          <p id="t_borrowersSub" class="text-[10px] text-slate-400 break-words leading-snug mt-0.5">ချေးငွေအရင်း၊ ပေးရန်အတိုး နှင့် စုစုပေါင်း ကြည့်ရှုရန်</p>
+    <!-- Feature Action Cards Grid (3 Columns on Desktop, 1 Column on Mobile) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5 w-full">
+      <!-- Active Borrowers Summary Card -->
+      <div onclick="openBorrowersListModal()" class="bg-cardBg border border-rose-900/50 hover:border-rose-500/50 p-4 sm:p-5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer shadow-sm transition-all w-full min-w-0">
+        <div class="flex items-center space-x-3.5 min-w-0 flex-1">
+          <div class="w-11 h-11 shrink-0 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 text-xl">💳</div>
+          <div class="min-w-0 flex-1">
+            <h3 id="t_borrowersTitle" class="text-xs sm:text-sm font-bold text-rose-400 break-words leading-snug">ချေးငွေရယူထားသူများ စာရင်း</h3>
+            <p id="t_borrowersSub" class="text-[11px] text-slate-400 break-words leading-snug mt-0.5">ချေးငွေအရင်း၊ ပေးရန်အတိုး နှင့် စုစုပေါင်း ကြည့်ရှုရန်</p>
+          </div>
         </div>
+        <span class="text-rose-400 font-bold text-base shrink-0">➔</span>
       </div>
-      <span class="text-rose-400 font-bold text-sm shrink-0">➔</span>
-    </div>
 
-    <!-- Receivable Interest Summary Card -->
-    <div onclick="openReceivableInterestModal()" class="bg-cardBg border border-amber-900/50 hover:border-amber-500/50 p-4 rounded-2xl flex items-center justify-between gap-2.5 cursor-pointer shadow-sm transition-all w-full min-w-0">
-      <div class="flex items-center space-x-3 min-w-0 flex-1">
-        <div class="w-10 h-10 shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl">📊</div>
-        <div class="min-w-0 flex-1">
-          <h3 id="t_recInterestTitle" class="text-xs font-bold text-amber-400 break-words leading-snug">ဒီလ ရမည့် အတိုးစာရင်း</h3>
-          <p id="t_recInterestSub" class="text-[10px] text-slate-400 break-words leading-snug mt-0.5">၂% နှင့် ၅% အတိုးနှုန်း ခွဲခြမ်းစိတ်ဖြာ ကြည့်ရှုရန်</p>
+      <!-- Receivable Interest Summary Card -->
+      <div onclick="openReceivableInterestModal()" class="bg-cardBg border border-amber-900/50 hover:border-amber-500/50 p-4 sm:p-5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer shadow-sm transition-all w-full min-w-0">
+        <div class="flex items-center space-x-3.5 min-w-0 flex-1">
+          <div class="w-11 h-11 shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl">📊</div>
+          <div class="min-w-0 flex-1">
+            <h3 id="t_recInterestTitle" class="text-xs sm:text-sm font-bold text-amber-400 break-words leading-snug">ဒီလ ရမည့် အတိုးစာရင်း</h3>
+            <p id="t_recInterestSub" class="text-[11px] text-slate-400 break-words leading-snug mt-0.5">၂% နှင့် ၅% အတိုးနှုန်း ခွဲခြမ်းစိတ်ဖြာ ကြည့်ရှုရန်</p>
+          </div>
         </div>
+        <span class="text-amber-400 font-bold text-base shrink-0">➔</span>
       </div>
-      <span class="text-amber-400 font-bold text-sm shrink-0">➔</span>
-    </div>
 
-    <!-- Monthly Entry Button Card -->
-    <div onclick="openMonthlyModal()" class="bg-cardBg border border-emerald-900/50 hover:border-emerald-500/50 p-4 rounded-2xl flex items-center justify-between gap-2.5 cursor-pointer shadow-sm transition-all w-full min-w-0">
-      <div class="flex items-center space-x-3 min-w-0 flex-1">
-        <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl">💰</div>
-        <div class="min-w-0 flex-1">
-          <h3 id="t_monthlyEntryTitle" class="text-xs font-bold text-emerald-400 break-words leading-snug">လစဉ် စုငွေ & အတိုးရရှိမှု ထည့်သွင်းရန်</h3>
-          <p id="t_monthlyEntrySub" class="text-[10px] text-slate-400 break-words leading-snug mt-0.5">အဖွဲ့ဝင်များသို့ အလိုအလျောက် ညီတူညီမျှ ခွဲဝေပေးမည်</p>
+      <!-- Monthly Entry Button Card -->
+      <div onclick="openMonthlyModal()" class="bg-cardBg border border-emerald-900/50 hover:border-emerald-500/50 p-4 sm:p-5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer shadow-sm transition-all w-full min-w-0 md:col-span-2 lg:col-span-1">
+        <div class="flex items-center space-x-3.5 min-w-0 flex-1">
+          <div class="w-11 h-11 shrink-0 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl">💰</div>
+          <div class="min-w-0 flex-1">
+            <h3 id="t_monthlyEntryTitle" class="text-xs sm:text-sm font-bold text-emerald-400 break-words leading-snug">လစဉ် စုငွေ & အတိုးရရှိမှု ထည့်သွင်းရန်</h3>
+            <p id="t_monthlyEntrySub" class="text-[11px] text-slate-400 break-words leading-snug mt-0.5">အဖွဲ့ဝင်များသို့ အလိုအလျောက် ညီတူညီမျှ ခွဲဝေပေးမည်</p>
+          </div>
         </div>
+        <span class="text-emerald-400 font-bold text-base shrink-0">➔</span>
       </div>
-      <span class="text-emerald-400 font-bold text-sm shrink-0">➔</span>
     </div>
   </main>
 
   <!-- MEMBERS LIST VIEW -->
-  <section id="membersView" style="display:none;" class="p-4 space-y-4 w-full max-w-md mx-auto overflow-x-hidden">
-    <div class="flex items-center justify-between">
-      <button onclick="switchView('menu')" class="bg-slate-800 border border-slate-700 text-slate-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1 cursor-pointer">
+  <section id="membersView" style="display:none;" class="p-4 sm:p-6 lg:p-8 space-y-5 w-full max-w-md md:max-w-3xl lg:max-w-6xl mx-auto overflow-x-hidden">
+    <div class="flex items-center justify-between gap-3">
+      <button onclick="switchView('menu')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center space-x-1.5 cursor-pointer transition-colors">
         <span id="t_backMenu">⬅️ ပင်မစာမျက်နှာသို့</span>
       </button>
-      <button onclick="openMemberModal('add')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1 shadow-md cursor-pointer">
+      <button onclick="openMemberModal('add')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center space-x-1.5 shadow-md cursor-pointer transition-colors">
         <span id="t_addNewBtn">➕ အသစ်ထည့်ရန်</span>
       </button>
     </div>
 
     <!-- Search & Counter -->
-    <div class="bg-cardBg border border-slate-800 rounded-2xl p-3.5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 id="memberCountTitle" class="text-xs font-bold text-slate-300">အဖွဲ့ဝင် (0) ဦး စာရင်း</h2>
+    <div class="bg-cardBg border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center justify-between shrink-0">
+        <h2 id="memberCountTitle" class="text-xs sm:text-sm font-bold text-slate-200">အဖွဲ့ဝင် (0) ဦး စာရင်း</h2>
       </div>
-      <div>
-        <input type="text" id="searchInput" oninput="filterMembers()" placeholder="အဖွဲ့ဝင် အမည်ဖြင့် ရှာရန်..." class="w-full px-3.5 py-2.5 text-xs">
+      <div class="w-full md:w-80 lg:w-96">
+        <input type="text" id="searchInput" oninput="filterMembers()" placeholder="အဖွဲ့ဝင် အမည်ဖြင့် ရှာရန်..." class="w-full px-3.5 py-2.5 text-xs sm:text-sm">
       </div>
     </div>
 
-    <!-- Members Container -->
-    <div id="membersContainer" class="space-y-3">
+    <!-- Members Container (Responsive Multi-Column Grid on Tablet & PC) -->
+    <div id="membersContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       <!-- Dynamic list rendered here -->
     </div>
   </section>
@@ -602,7 +622,7 @@
   <!-- HIDDEN PDF TEMPLATES FOR html2canvas -->
   <div style="position: fixed; left: -9999px; top: 0; width: 650px; pointer-events: none;">
     <!-- Borrowers Compact Table PDF Template (Supports Auto Multi-Page) -->
-    <div id="pdfBorrowersTemplate" class="bg-white text-slate-900 p-7 pdf-bold-frame space-y-4" style="width: 650px; font-family: 'Pyidaungsu', sans-serif; letter-spacing: 0;">
+    <div id="pdfBorrowersTemplate" class="bg-white text-slate-900 p-7 pdf-bold-frame space-y-4 myanmar-pdf-font" style="width: 650px; font-family: 'Noto Sans Myanmar', 'Padauk', 'Pyidaungsu', 'Myanmar Text', sans-serif; letter-spacing: 0;">
       <div class="text-center border-b-2 border-slate-300 pb-3 space-y-1">
         <h2 id="pdfBlTeamName" class="text-2xl font-bold text-indigo-950" style="letter-spacing: 0; line-height: 1.5;">မိသားစု စီးပွားရေး စာရင်း</h2>
         <p id="pdfBlSubtitle" class="text-base font-bold text-rose-700" style="letter-spacing: 0; line-height: 1.4;">💳 ချေးငွေရယူထားသူများ စာရင်းချုပ်</p>
@@ -655,7 +675,7 @@
     </div>
 
     <!-- Upgraded Dashboard PDF Template -->
-    <div id="pdfDashboardTemplate" class="bg-white text-slate-900 p-8 pdf-bold-frame space-y-6" style="width: 600px; font-family: 'Pyidaungsu', sans-serif; letter-spacing: 0;">
+    <div id="pdfDashboardTemplate" class="bg-white text-slate-900 p-8 pdf-bold-frame space-y-6 myanmar-pdf-font" style="width: 600px; font-family: 'Noto Sans Myanmar', 'Padauk', 'Pyidaungsu', 'Myanmar Text', sans-serif; letter-spacing: 0;">
       <div class="text-center border-b-2 border-slate-300 pb-4 space-y-1">
         <h2 id="pdfDashTeamName" class="text-2xl font-bold text-indigo-950" style="letter-spacing: 0; line-height: 1.5;">မိသားစု စီးပွားရေး စာရင်း</h2>
         <p id="pdfDashSubtitle" class="text-sm font-bold text-slate-600" style="letter-spacing: 0; line-height: 1.4;">အဖွဲ့လိုက် စုကြေး & ချေးငွေ အကျဉ်းချုပ်</p>
@@ -679,7 +699,7 @@
     </div>
 
     <!-- Member Statement PDF Template -->
-    <div id="pdfStatementTemplate" class="bg-white text-slate-900 p-7 pdf-bold-frame space-y-4" style="width: 600px; font-family: 'Pyidaungsu', sans-serif; letter-spacing: 0;">
+    <div id="pdfStatementTemplate" class="bg-white text-slate-900 p-7 pdf-bold-frame space-y-4 myanmar-pdf-font" style="width: 600px; font-family: 'Noto Sans Myanmar', 'Padauk', 'Pyidaungsu', 'Myanmar Text', sans-serif; letter-spacing: 0;">
       <div class="text-center border-b-2 border-slate-800 pb-3.5">
         <h2 id="pdfStmtTeamName" class="text-2xl font-bold text-indigo-950" style="letter-spacing: 0; line-height: 1.5;">မိသားစု စီးပွားရေး စာရင်း</h2>
         <p id="pdfStmtSubTitle" class="text-sm text-slate-500">အဖွဲ့ဝင် လစဉ် ငွေစာရင်း အခိုင်အမာ (Monthly Statement)</p>
